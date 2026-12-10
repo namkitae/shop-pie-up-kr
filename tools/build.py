@@ -9,7 +9,7 @@ BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = ""   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261210c"
+VER = "20261210d"
 E = html.escape
 
 CATNAME = dict(CATS)
@@ -100,7 +100,7 @@ def header():
 <div class="band"><a href="{KAKAO}" target="_blank" rel="noopener"><span class="pc-only">가치부업멘토팀 </span>카카오톡 채널 추가하고 제품 상담 받기 →</a><button type="button" data-band-close aria-label="안내 닫기">×</button></div>
 <header class="hd"><div class="hd-in">
 <div><button class="icon-btn" type="button" data-open aria-label="메뉴 열기">{ico('menu')}</button></div>
-<a class="logo" href="/" aria-label="{SITE} 홈"><b>gachi</b><small>× PIE-UP SHOP</small></a>
+<a class="logo" href="/" aria-label="{SITE} 홈"><b>gachi<i>×</i>pie-up</b><small>가치 × 파이업 SHOP</small></a>
 <div class="hd-r">
 <form class="search" action="/shop/" role="search"><label class="sr" for="q">제품 검색</label><input id="q" name="q" type="search" placeholder="{WORDS[0]}" data-words='{json.dumps(WORDS, ensure_ascii=False)}'><button aria-label="검색">{ico('search')}</button></form>
 <a class="icon-btn" href="/reviews/" aria-label="포토후기">{ico('review')}</a>
@@ -108,7 +108,7 @@ def header():
 </div></div></header>
 <div class="dim" data-close></div>
 <aside class="drawer" aria-label="전체 메뉴">
-<div class="top"><button class="icon-btn" type="button" data-close aria-label="메뉴 닫기">{ico('close')}</button><a class="logo" href="/"><b>gachi</b></a></div>
+<div class="top"><button class="icon-btn" type="button" data-close aria-label="메뉴 닫기">{ico('close')}</button><a class="logo" href="/"><b>gachi<i>×</i>pie-up</b></a></div>
 <div class="hello"><a href="{KAKAO}" target="_blank" rel="noopener">KAKAO 상담 ›</a><p>제품 고르기부터 구매 방법까지 멘토팀이 답해 드려요.</p></div>
 <nav>
 <details><summary>ABOUT</summary><div><a href="/about/">가치부업멘토팀 이야기</a><a href="{MENTOR_SITE}/mentor/">멘토팀 소개 (pie-up.kr)</a></div></details>
@@ -130,7 +130,7 @@ def footer():
 <div><p><b>표기 기준</b></p><p>가격·평점·후기 수 : 파이업 공식몰 {AS_OF} 조회 기준(변동 가능)</p><p>후기 : 공식몰 '구매 확인' 후기 발췌, 원문은 공식몰에서 확인</p><p>제품 사진 : 파이업 공식몰 / 배너 사진 : 이해를 돕기 위한 연출 이미지</p></div>
 <div class="soc"><a href="{KAKAO}" target="_blank" rel="noopener" aria-label="카카오톡 채널">{ico('chat')}</a><a href="{MENTOR_SITE}/" aria-label="pie-up.kr">{ico('home')}</a></div>
 </div>
-<div class="giant" aria-hidden="true">gachi<small>© 2026 {ORG}. All rights reserved.</small></div>
+<div class="giant" aria-hidden="true"><span>gachi<i>×</i>pie-up<em>가치 × 파이업</em></span><small>© 2026 {ORG}. All rights reserved.</small></div>
 </footer>
 <div class="fab"><a class="k" href="{KAKAO}" target="_blank" rel="noopener" aria-label="카카오톡 상담">{ico('chat')}</a><button type="button" data-top aria-label="맨 위로">{ico('up')}</button></div>
 <script src="/assets/site.js?v={VER}" defer></script>
@@ -270,7 +270,7 @@ def product(p):
 </div></div>
 <div class="ptabs"><nav class="tabs" aria-label="상세 메뉴"><a href="#info">상품정보</a><a href="#review">포토후기 ({len(rv)})</a><a href="#guide">구매안내</a></nav></div>
 <section class="wrap info" id="info" style="scroll-margin-top:130px"><h2>{E(p["name"])} 한눈에 보기</h2><p>{E(p["about"])}</p><table class="spec">{spech}</table>
-<div class="detail" id="det-{s}">{det}</div><button class="unfold" type="button" data-unfold="det-{s}">공식 상세 이미지 더보기 ▾</button></section>
+<p class="note" style="margin-top:22px">성분·용량·사용법 등 공식 상세정보는 파이업 공식몰 제품 페이지에서 확인하세요.</p><p style="margin-top:14px"><a class="btn line" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰에서 상세정보 보기</a></p></section>
 <section class="wrap" id="review" style="scroll-margin-top:130px;padding-top:72px"><div class="sec-h"><h2>PHOTO REVIEW</h2><p>파이업 공식몰 구매 확인 후기</p></div>{rv_sec}</section>
 <section class="wrap info faq" id="guide" style="scroll-margin-top:130px"><h2>구매 전에 확인하세요</h2>{faqh}</section>
 <section class="sec wrap"><div class="sec-h"><h2>함께 보면 좋은 제품</h2></div><div class="grid">{relh}</div></section>
@@ -317,7 +317,7 @@ def reviews():
 
 # ---------------- ABOUT ----------------
 def about():
-    body = f"""<section class="ab-hero"><img src="/assets/img/hero2.jpg" alt="" width="1344" height="752"><div class="t"><span>with PIE-UP</span><h1>gachi</h1></div></section>
+    body = f"""<section class="ab-hero"><img src="/assets/img/hero2.jpg" alt="" width="1344" height="752"><div class="t"><span>가치 × 파이업</span><h1>gachi<i>×</i>pie-up</h1></div></section>
 <section class="split"><div class="l"><img src="/assets/img/portrait.jpg" alt="집에서 크림을 바르는 여성 연출 사진" loading="lazy"></div>
 <div class="r">
 <div><h1 style="font-family:var(--serif);font-weight:500;font-size:40px;margin:0 0 18px;text-align:center">가치부업멘토팀 × 파이업</h1><p>가치부업멘토팀은 파이업 크리에이터 활동을 돕는 팀입니다.<br>이 SHOP은 파이업 공식몰 제품을 직접 비교하고,<br>실제 구매자 후기를 확인한 뒤 고를 수 있도록 만든 안내 공간입니다.</p></div>
