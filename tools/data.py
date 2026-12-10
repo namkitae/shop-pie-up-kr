@@ -20,7 +20,8 @@ def home_ref():
 
 
 PACK_URL = f"{OFFICIAL}/pack?ref={REF}"
-KAKAO = "https://pf.kakao.com/_ysTeX"
+KAKAO = "https://pf.kakao.com/_ysTeX/chat"
+KAKAO_CH = "https://pf.kakao.com/_ysTeX"
 MENTOR_SITE = "https://pie-up.kr"
 
 # 카테고리 (탭 순서)

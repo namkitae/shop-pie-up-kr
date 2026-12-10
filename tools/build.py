@@ -2,14 +2,14 @@
 """shop.pie-up.kr 정적 사이트 생성기.  python3 tools/build.py"""
 import json, os, html, shutil
 from datetime import date
-from data import P, REVIEWS, DETAIL, BY, CATS, IMG, RV, AS_OF, buy_url, home_ref, PACK_URL, KAKAO, MENTOR_SITE, REF
+from data import P, REVIEWS, DETAIL, BY, CATS, IMG, RV, AS_OF, buy_url, home_ref, PACK_URL, KAKAO, KAKAO_CH, MENTOR_SITE, REF
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = ""   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261210g"
+VER = "20261210h"
 E = html.escape
 
 CATNAME = dict(CATS)
@@ -46,7 +46,7 @@ def ld(obj):
 
 
 ORG_LD = {"@type": "Organization", "@id": BASE + "/#org", "name": ORG, "alternateName": ["가치멘토팀", "가치부업"],
-          "url": BASE + "/", "sameAs": [MENTOR_SITE + "/", KAKAO], "logo": BASE + "/assets/img/logo.png"}
+          "url": BASE + "/", "sameAs": [MENTOR_SITE + "/", KAKAO_CH], "logo": BASE + "/assets/img/logo.png"}
 SITE_LD = {"@type": "WebSite", "@id": BASE + "/#site", "name": SITE, "url": BASE + "/", "inLanguage": "ko-KR", "publisher": {"@id": BASE + "/#org"}}
 
 
