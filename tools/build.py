@@ -2,6 +2,7 @@
 """shop.pie-up.kr 정적 사이트 생성기.  python3 tools/build.py"""
 import json, os, html, shutil
 from datetime import date
+from kakao_reviews import KR, mask
 from data import P, REVIEWS, DETAIL, BY, CATS, IMG, RV, AS_OF, buy_url, home_ref, PACK_URL, KAKAO, KAKAO_CH, MENTOR_SITE, REF
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -185,7 +186,7 @@ def header():
 <nav>
 <details><summary>ABOUT</summary><div><a href="/about/">가치부업멘토팀 이야기</a><a href="{MENTOR_SITE}/mentor/">멘토팀 소개 (pie-up.kr)</a></div></details>
 <details open><summary>SHOP</summary><div>{cats}</div></details>
-<a href="/reviews/">REVIEW</a>
+<details><summary>REVIEW</summary><div><a href="/reviews/">공식몰 구매 후기</a><a href="/reviews/kakao/">크리에이터 톡 후기</a></div></details>
 <a href="/faq/">FAQ</a>
 <a href="{home_ref()}" target="_blank" rel="sponsored noopener">파이업 공식몰</a>
 </nav></aside>
@@ -285,7 +286,7 @@ def home():
 <a href="/about/"><small>한 명의 멘토가 아닌</small><b>전문 마케팅팀이<br>함께하는 파이업</b><img src="/assets/img/desk.jpg" alt="" loading="lazy"></a>
 </div></section>
 <section class="film" aria-label="제형 영상"><video src="/assets/video/texture.mp4" poster="/assets/video/texture.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><div class="cap"><p>Texture, first.</p><span>연출 영상</span></div></section>
-<section class="sec"><div class="sec-h reveal"><h2>PHOTO REVIEW</h2><p>파이업 공식몰 '구매 확인' 포토후기 · 사진을 누르면 제품별 후기로 이동</p></div><div class="wall">{wh}</div><div class="more"><a href="/reviews/">후기 전체 보기</a></div></section>
+<section class="sec"><div class="sec-h reveal"><h2>PHOTO REVIEW</h2><p>파이업 공식몰 '구매 확인' 포토후기 · 사진을 누르면 제품별 후기로 이동</p></div><div class="wall">{wh}</div><div class="more"><a href="/reviews/">공식몰 후기 전체 보기</a><a href="/reviews/kakao/">크리에이터 톡 후기 보기</a></div></section>
 """
     desc = "룰루뷰 엔케이셀 리본 크림, 키트, 인퓨젠 방아 토너, 톤업 선크림까지 파이업 제품을 한눈에. 공식몰 가격·평점·포토후기와 구매 링크를 가치부업멘토팀이 정리했습니다."
     itemlist = {"@type": "ItemList", "name": "BEST SELLER", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}/p/{p['slug']}/", "name": p["name"]} for i, p in enumerate(best)]}
@@ -327,6 +328,10 @@ def product(p):
     rvh = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
     rv_sec = (f'<div class="rv-row">{rvh}</div><p class="note" style="margin-top:18px">후기는 파이업 공식몰 구매 확인 후기 발췌이며 사용감에는 개인차가 있습니다. 전체 후기 {p["count"]}개는 <a href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰에서 확인</a>하세요.</p>'
               if rv else '<p class="empty">아직 공식몰 포토후기가 없는 제품입니다.</p>')
+    krs = kr_for(s)
+    kr_sec = (f'<section class="wrap" id="talk" style="scroll-margin-top:130px;padding-top:72px"><div class="sec-h"><h2>CREATOR TALK</h2><p>파이업 크리에이터 단톡방 실사용 대화 · 경제적 이해관계 있음</p></div>'
+              f'<div class="kcs">{"".join(kr_card(r, here=s) for r in krs[:4])}</div><p class="note" style="margin-top:18px">{KR_NOTE} '
+              f'<a href="/reviews/kakao/#{s}">이 제품의 크리에이터 톡 후기 {len(krs)}건 모두 보기 →</a></p></section>') if krs else ""
     det = "".join(f'<img src="{IMG}{s}/{f}" alt="{E(p["name"])} 공식 상세 이미지 {i}" loading="lazy" decoding="async">' for i, f in enumerate(DETAIL.get(s, []), 1))
     rel = [x for x in P if x["cat"] == p["cat"] and x["slug"] != s][:4]
     if len(rel) < 4:
@@ -346,12 +351,13 @@ def product(p):
 <div class="row"><a class="btn line" href="#review">포토후기 보기</a><a class="btn kakao" href="{KAKAO}" target="_blank" rel="noopener">카톡으로 상담</a></div></div>
 {so}<p class="note">구매 버튼은 가치부업멘토팀의 파이업 소개 링크입니다. 결제 금액은 공식몰과 같고, 결제·배송·환불은 파이업 공식몰에서 진행됩니다. 본 사이트는 파이업 공식 사이트가 아닙니다.</p></div>
 </div></div>
-<div class="ptabs"><nav class="tabs" aria-label="상세 메뉴"><a href="#info">상품정보</a><a href="#review">포토후기 ({len(rv)})</a><a href="#guide">구매안내</a></nav></div>
+<div class="ptabs"><nav class="tabs" aria-label="상세 메뉴"><a href="#info">상품정보</a><a href="#review">포토후기 ({len(rv)})</a>{f'<a href="#talk">톡 후기 ({len(krs)})</a>' if krs else ""}<a href="#guide">구매안내</a></nav></div>
 <section class="wrap info" id="info" style="scroll-margin-top:130px"><h2>{E(p["name"])} 한눈에 보기</h2><p>{E(p["about"])}</p><table class="spec">{spech}</table>
 <h2 style="margin-top:56px">공식 상세정보</h2><p class="note">아래 상세 이미지는 파이업 공식몰 제품 페이지의 상세정보를 원문 그대로 보여 드립니다({AS_OF} 기준). 제품 표시·광고 내용은 판매처 기준이며, 사용 결과에는 개인차가 있습니다. 성분·용량·사용법은 공식몰 페이지에서도 확인하세요.</p>
 <div class="detail" id="det-{s}">{det}</div><button class="unfold" type="button" data-unfold="det-{s}">상세정보 더보기 ▾</button>
 <p style="margin-top:22px;text-align:center"><a class="btn line" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰 상세페이지에서 보기</a></p></section>
 <section class="wrap" id="review" style="scroll-margin-top:130px;padding-top:72px"><div class="sec-h"><h2>PHOTO REVIEW</h2><p>파이업 공식몰 구매 확인 후기</p></div>{rv_sec}</section>
+{kr_sec}
 <section class="wrap info faq" id="guide" style="scroll-margin-top:130px"><h2>구매 전에 확인하세요</h2>{faqh}</section>
 <section class="sec wrap"><div class="sec-h"><h2>함께 보면 좋은 제품</h2></div><div class="grid">{relh}</div></section>
 """
@@ -384,15 +390,81 @@ def reviews():
 <div class="bt"><a class="btn rose" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰 후기 전체 · 구매</a><a class="btn line" href="/p/{s}/">제품 상세 보기</a></div></div>
 <div class="cards">{cards_}</div></article>"""
     body = f"""<div class="ph"><h1>REVIEW</h1><p>파이업 공식몰에 실제 구매자가 남긴 '구매 확인' 포토후기를 제품별로 묶었습니다. 후기 사진을 누르면 공식몰 제품 페이지에서 전체 후기를 볼 수 있습니다.</p></div>
+{rv_switch("official")}
 <nav class="tabs" aria-label="후기 카테고리">{tabs}</nav>
 <section class="wrap">
-<div class="notice-box"><b>후기 표기 기준</b> · 파이업 공식몰 '구매 확인' 후기 원문 일부를 발췌했습니다(닉네임은 공식몰 마스킹 그대로, {AS_OF} 조회). 효능을 단정하는 문장이 담긴 후기는 싣지 않았고, 사용감에는 개인차가 있습니다. 따가움·향 호불호처럼 아쉬운 점을 말한 후기도 함께 실었습니다.<br><b>가치부업멘토팀 크리에이터 후기</b> · 작성자 동의를 받은 후기부터 순서대로 추가하며, 크리에이터 후기는 경제적 이해관계가 있는 후기로 따로 표시합니다.</div>
+<div class="notice-box"><b>후기 표기 기준</b> · 파이업 공식몰 '구매 확인' 후기 원문 일부를 발췌했습니다(닉네임은 공식몰 마스킹 그대로, {AS_OF} 조회). 효능을 단정하는 문장이 담긴 후기는 싣지 않았고, 사용감에는 개인차가 있습니다. 따가움·향 호불호처럼 아쉬운 점을 말한 후기도 함께 실었습니다.<br><b>크리에이터 후기는 따로</b> · 파이업 크리에이터 단톡방의 실사용 대화(작성자 동의, 경제적 이해관계 있음)는 <a href="/reviews/kakao/">크리에이터 톡 후기</a>에 분리해 모았습니다.</div>
 {blocks}
 </section>
 """
     write("/reviews/", head("파이업 화장품 후기 모음 | 리본 크림·키트·선크림 포토후기 - 가치부업멘토팀",
                             f"파이업 공식몰 구매 확인 포토후기 {total}건을 제품별로 정리했습니다. 엔케이셀 리본 크림, 키트, 트리플 액티브 미스트, 톤업 선크림 등 실제 사용감과 아쉬운 점까지 확인하세요.",
                             "/reviews/", extra_ld=[crumbs([("홈", "/"), ("REVIEW", "/reviews/")])]) + header() + body + footer())
+
+
+
+# ---------------- KAKAO CREATOR REVIEWS ----------------
+KR_NOTE = ("작성자는 파이업 크리에이터로, 제품을 소개하면 적립을 받을 수 있어 <b>경제적 이해관계</b>가 있습니다. "
+           "작성자 동의를 받아 단톡방 대화 원문 일부를 맞춤법 그대로 옮겼고, 닉네임은 앞 글자만 보이게 가렸습니다. "
+           "효능을 단정하는 문장과 얼굴이 나온 사진은 싣지 않았으며, 사용감에는 개인차가 있습니다.")
+
+
+def kr_for(slug):
+    return [r for r in KR if slug in r["s"]]
+
+
+def kr_card(r, here=None):
+    ph = f'<div class="im"><img src="/assets/img/kakao/{r["ph"]}" alt="{E(BY_ANY(r["s"][0]))} 크리에이터 사용 사진" loading="lazy"></div>' if r.get("ph") else ""
+    bub = "".join(f"<p>{E(t)}</p>" for t in r["t"])
+    tags = "".join(f'<a href="/p/{x}/">{E(BY_ANY(x))}</a>' for x in r["s"] if x != here)
+    neg = '<span class="neg">아쉬운 점</span>' if r.get("neg") else ""
+    rm = "공부방" if r["room"] == "공부방" else "전체방"
+    return (f'<figure class="kc{" has-ph" if ph else ""}">{ph}<div class="bb">{bub}</div>'
+            f'<figcaption><b>{E(mask(r["n"]))}</b> · 파이업 크리에이터 단톡방({rm}) · {r["d"].replace("-", ".")}{neg}</figcaption>'
+            f'<div class="lab">크리에이터 후기 · 경제적 이해관계 · 작성자 동의</div>'
+            + (f'<div class="tg">함께 언급: {tags}</div>' if tags else "") + "</figure>")
+
+
+def BY_ANY(slug):
+    b = _by(slug)
+    return b["name"] if b else slug
+
+
+def rv_switch(cur):
+    a = ' class="on"'
+    return (f'<nav class="rv-sw" aria-label="후기 종류"><a href="/reviews/"{a if cur == "official" else ""}>공식몰 구매 후기</a>'
+            f'<a href="/reviews/kakao/"{a if cur == "kakao" else ""}>크리에이터 톡 후기 <small>{len(KR)}</small></a></nav>')
+
+
+def kakao_page():
+    order = []
+    for r in KR:
+        if r["s"][0] not in order:
+            order.append(r["s"][0])
+    prods = [x for x in sorted(P, key=lambda x: -x["count"]) if kr_for(x["slug"])]
+    cats_present = [k for k, v in CATS[1:] if any(p["cat"] == k for p in prods)]
+    tabs = '<button type="button" class="on" data-rcat="all">ALL</button>' + "".join(f'<button type="button" data-rcat="{k}">{E(v)}</button>' for k, v in CATS[1:] if k in cats_present)
+    blocks = ""
+    for p in prods:
+        s = p["slug"]
+        rs = kr_for(s)
+        cards_ = "".join(kr_card(r, here=s) for r in rs)
+        blocks += f"""<article class="rvb kb" id="{s}" data-c="{p["cat"]}"><div class="prod"><a class="im" href="/p/{s}/"><img src="{img_url(p)}" alt="{E(p["name"])}" loading="lazy"></a>
+<h2><a href="/p/{s}/">{E(p["name"])}</a></h2><p class="rate">크리에이터 톡 후기 {len(rs)}건 · {won(p["price"])}</p>
+<div class="bt"><a class="btn rose" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰에서 구매하기</a><a class="btn line" href="/p/{s}/">제품 상세 보기</a></div></div>
+<div class="kcs">{cards_}</div></article>"""
+    body = f"""<div class="ph"><h1>CREATOR TALK</h1><p>파이업 크리에이터 단톡방에서 오간 실제 사용 이야기를 제품별로 모았습니다. 공식몰 구매 후기와 달리, 제품을 직접 쓰면서 소개도 하는 크리에이터의 후기입니다.</p></div>
+{rv_switch("kakao")}
+<nav class="tabs" aria-label="후기 카테고리">{tabs}</nav>
+<section class="wrap">
+<div class="notice-box"><b>크리에이터 후기 표기 기준</b> · {KR_NOTE} 향이 진하다, 색 때문에 어두워 보일 수 있다, 시간이 걸렸다처럼 아쉬운 점을 말한 대화도 함께 실었습니다.</div>
+{blocks}
+</section>
+"""
+    n = len(prods)
+    write("/reviews/kakao/", head("파이업 크리에이터 톡 후기 | 마스크팩·미스트·선크림 실사용 대화 - 가치부업멘토팀",
+                                  f"파이업 크리에이터 단톡방의 실사용 대화 {len(KR)}건을 {n}개 제품별로 정리했습니다. 마스크팩 밀착감, 미스트 사용법, 선크림 밀림, 멜라 크림 향 호불호까지. 경제적 이해관계가 있는 크리에이터 후기입니다.",
+                                  "/reviews/kakao/", extra_ld=[crumbs([("홈", "/"), ("REVIEW", "/reviews/"), ("CREATOR TALK", "/reviews/kakao/")])]) + header() + body + footer())
 
 
 # ---------------- ABOUT ----------------
@@ -419,7 +491,7 @@ FAQ = [
     ("가격이 정가의 50%로 표시되는 이유는요?", f"파이업 공식몰이 정가와 판매가를 함께 표기하고 있어 그대로 옮겼습니다({AS_OF} 기준). 가격은 공식몰 정책에 따라 바뀔 수 있으니 결제 화면에서 최종 금액을 확인하세요."),
     ("배송비와 배송 기간은요?", "공식몰 안내 기준 5만 원 이상 구매 시 무료배송이며, 오후 2시 이전 주문은 당일 발송됩니다. 변경될 수 있으니 결제 시 공식몰 안내를 확인하세요."),
     ("환불·교환 기준은요?", "공식몰 기준 단순 변심은 수령일부터 7일 이내 요청할 수 있고, 개봉·사용한 제품은 어렵습니다(제품 이상·오배송 예외). 표시·광고와 다른 경우 수령일부터 3개월 이내 요청할 수 있습니다."),
-    ("여기 실린 후기는 어디서 가져왔나요?", "파이업 공식몰의 '구매 확인' 후기 원문 일부를 발췌했고 닉네임은 공식몰 마스킹 그대로입니다. 효능을 단정하는 문장이 담긴 후기는 싣지 않았으며, 전체 후기는 각 제품의 공식몰 페이지에서 볼 수 있습니다."),
+    ("여기 실린 후기는 어디서 가져왔나요?", "파이업 공식몰의 '구매 확인' 후기 원문 일부를 발췌했고 닉네임은 공식몰 마스킹 그대로입니다. 효능을 단정하는 문장이 담긴 후기는 싣지 않았으며, 전체 후기는 각 제품의 공식몰 페이지에서 볼 수 있습니다. 파이업 크리에이터 단톡방의 사용 대화는 작성자 동의를 받아 '크리에이터 톡 후기'에 따로 모았고, 경제적 이해관계가 있는 후기로 표시합니다."),
     ("크리에이터 세트나 부업 활동이 궁금해요.", f"크리에이터 세트와 활동 방법은 멘토팀 홈(pie-up.kr)과 카카오톡 채널에서 안내합니다. 구매 금액 회수나 수익은 보장되지 않으며, 공식몰 기준과 환불 규정을 먼저 확인하시길 권합니다."),
 ]
 
@@ -436,7 +508,7 @@ def faq():
 # ---------------- SEO FILES ----------------
 def seo_files():
     today = date.today().isoformat()
-    urls = ["/", "/shop/", "/reviews/", "/about/", "/faq/"] + [f"/p/{p['slug']}/" for p in P]
+    urls = ["/", "/shop/", "/reviews/", "/reviews/kakao/", "/about/", "/faq/"] + [f"/p/{p['slug']}/" for p in P]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{BASE}{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n"
     write("/sitemap.xml", sm)
@@ -446,7 +518,7 @@ def seo_files():
     lines = [f"# {SITE}", "",
              f"> 가치부업멘토팀이 운영하는 파이업(pie-up.com) 제품 안내 사이트. 파이업 공식 사이트가 아니며, 판매·결제·배송·환불은 파이업 공식몰(주식회사 제이비엠파트너스)에서 진행된다. 가격·평점·후기 수는 {AS_OF} 공식몰 조회 기준.", "",
              "## 주요 페이지", f"- [SHOP 전체 제품]({BASE}/shop/): 룰루뷰 엔케이셀·멜라클리닉·인퓨젠·선케어·세안·마스크팩 {len(P)}종",
-             f"- [포토후기 모음]({BASE}/reviews/): 공식몰 구매 확인 후기 발췌, 제품별 묶음", f"- [FAQ]({BASE}/faq/): 구매처, 소개 링크, 배송·환불, 후기 출처",
+             f"- [포토후기 모음]({BASE}/reviews/): 공식몰 구매 확인 후기 발췌, 제품별 묶음", f"- [크리에이터 톡 후기]({BASE}/reviews/kakao/): 파이업 크리에이터 단톡방 실사용 대화 발췌(작성자 동의, 경제적 이해관계 있음), 제품별 묶음", f"- [FAQ]({BASE}/faq/): 구매처, 소개 링크, 배송·환불, 후기 출처",
              f"- [ABOUT]({BASE}/about/): 가치부업멘토팀 소개", f"- [멘토팀 홈]({MENTOR_SITE}/): 파이업 크리에이터 활동 안내", "", "## 제품 (공식몰 판매가 / 평점 / 후기 수)"]
     for p in sorted(P, key=lambda x: -x["count"]):
         lines.append(f"- [{p['name']}]({BASE}/p/{p['slug']}/): {p['sub']} — {won(p['price'])}" + (f" / ★{p['rating']} / 후기 {p['count']}개" if p["count"] else " / 신규") + (" / 조회 시점 품절" if p.get("soldout") else ""))
@@ -460,7 +532,7 @@ def seo_files():
 
 
 if __name__ == "__main__":
-    home(); shop(); reviews(); about(); faq()
+    home(); shop(); reviews(); kakao_page(); about(); faq()
     for p in P:
         product(p)
     # 공식몰에서 내려간 제품 페이지 정리

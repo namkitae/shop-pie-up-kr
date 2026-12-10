@@ -286,3 +286,23 @@ button{font:inherit;cursor:pointer}
 .grid>*,.na>*,.pd>*,.rvb>*,.rvb .cards>*{min-width:0}
 .pc .nm,.rv q,.pd .box h1{overflow-wrap:anywhere}
 .ab-hero .t h1 i{font-style:normal;font-weight:400;font-size:.5em;margin:0 .1em;vertical-align:.25em}
+/* review switch + creator talk */
+.rv-sw{display:flex;justify-content:center;gap:8px;margin:-8px auto 26px;padding:0 24px;flex-wrap:wrap}
+.rv-sw a{height:40px;display:inline-flex;align-items:center;gap:6px;padding:0 18px;border:1px solid var(--line);border-radius:999px;font-size:13.5px;color:var(--sub)}
+.rv-sw a.on{background:var(--ink,#111);border-color:var(--ink,#111);color:#fff}
+.rv-sw small{font-size:11px;opacity:.75}
+.kcs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-content:start}
+.kb .kcs{grid-template-columns:repeat(2,1fr)}
+.kc{margin:0;background:#bacee0;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kc .im{border-radius:10px;overflow:hidden;background:#fff;aspect-ratio:4/3}
+.kc .im img{width:100%;height:100%;object-fit:cover}
+.kc .bb{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.kc .bb p{margin:0;background:#fff;border-radius:4px 14px 14px 14px;padding:9px 12px;font-size:14px;line-height:1.55;color:#222;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+.kc figcaption{font-size:12px;color:#33475b}
+.kc figcaption b{color:#111}
+.kc .neg{margin-left:6px;display:inline-block;background:#fff4e5;color:#9a5b00;border-radius:4px;padding:1px 6px;font-size:11px}
+.kc .lab{font-size:11px;color:#4a5d70;border-top:1px dashed rgba(0,0,0,.15);padding-top:8px}
+.kc .tg{font-size:12px;color:#33475b}
+.kc .tg a{text-decoration:underline;margin-right:8px;color:#111}
+.more a+a{margin-left:10px}
+@media(max-width:900px){.kcs,.kb .kcs{grid-template-columns:1fr}}
