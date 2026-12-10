@@ -39,7 +39,8 @@ CAT_FILE = os.path.join(ROOT, "tools", "catalog.json")
 # 효능·질병·수익 단정으로 읽힐 수 있는 후기/문구는 자동 게시하지 않음
 BAN = _re.compile(r"주름|미백|기미|잡티|밝아|화이트닝|탄력|리프팅|붓기|부기|여드름|트러블|아토피|치료|효과|개선|재생|흉터|모공|피부과|시술|보톡스|작아|안티에이징|세포|수익|돈 ?벌|부업")
 # 사람이 확인해 뺀 후기 사진(얼굴 노출·제품 무관 등). 새로 발견하면 여기에 파일명 추가
-EXCLUDE_PHOTOS = {"261024-3d3eca6ae3dc.jpeg", "261205-ca60cbe9d7a9.jpg", "261102-64e8b0761dca.png"}
+EXCLUDE_PHOTOS = {"261108-144f5ac18c3c.jpeg",  # 제품 무관(음식)
+                  "261024-3d3eca6ae3dc.jpeg", "261205-ca60cbe9d7a9.jpg", "261102-64e8b0761dca.png"}
 REVIEWS_PER_PRODUCT = 3
 
 
