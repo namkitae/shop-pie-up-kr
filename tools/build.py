@@ -548,6 +548,8 @@ def seo_files():
     lines += ["", "## 표기 원칙", "- 효능을 단정하는 표현과 수익 보장 표현을 쓰지 않는다.", "- 구매 링크는 가치부업멘토팀의 파이업 소개 링크이며 결제 금액은 공식몰과 같다."]
     write("/llms.txt", "\n".join(lines) + "\n")
     write("/CNAME", "shop.pie-up.kr\n")
+    # 네이버 서치어드바이저 HTML 파일 소유확인(태그 방식과 함께 유지)
+    write("/naverb543deb7bee886741dd64219a9144e86.html", "naver-site-verification: naverb543deb7bee886741dd64219a9144e86.html")
     write("/.nojekyll", "")
     nf = head("페이지를 찾을 수 없어요 - 가치부업멘토팀 × 파이업 SHOP", "요청한 페이지가 없습니다.", "/404.html", robots="noindex") + header() + \
         '<div class="ph"><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 없는 페이지입니다.</p><p style="margin-top:28px"><a class="btn" href="/shop/">전체 제품 보기</a></p></div>' + footer()
