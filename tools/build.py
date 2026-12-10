@@ -12,6 +12,71 @@ NAVER_VERIFY = ""   # 네이버 서치어드바이저 HTML 태그 content 값
 VER = "20261210h"
 E = html.escape
 
+
+# ---------------- 공식몰 자동 동기화 데이터(catalog.json) 병합 ----------------
+import re as _re
+CAT_FILE = os.path.join(ROOT, "tools", "catalog.json")
+# 효능·질병·수익 단정으로 읽힐 수 있는 후기/문구는 자동 게시하지 않음
+BAN = _re.compile(r"주름|미백|기미|잡티|밝아|화이트닝|탄력|리프팅|붓기|부기|여드름|트러블|아토피|치료|효과|개선|재생|흉터|모공|피부과|시술|보톡스|작아|안티에이징|세포|수익|돈 ?벌|부업")
+# 사람이 확인해 뺀 후기 사진(얼굴 노출·제품 무관 등). 새로 발견하면 여기에 파일명 추가
+EXCLUDE_PHOTOS = {"261024-3d3eca6ae3dc.jpeg", "261205-ca60cbe9d7a9.jpg"}
+REVIEWS_PER_PRODUCT = 3
+
+
+def _auto_cat(line, name, slug):
+    t = line + " " + name
+    if "인퓨젠" in t: return "infugen"
+    if "멜라" in t: return "mela"
+    if "선크림" in t or "썬" in t: return "sun"
+    if any(k in t for k in ("클렌저", "필링", "세안")): return "clean"
+    if "마스크" in t: return "mask"
+    if "세트" in t: return "set"
+    return "nkcell"
+
+
+def _kind(name):
+    for k in ("바디 미스트", "미스트", "선크림", "클렌저", "필링젤", "마스크팩", "토너", "앰플", "세럼", "부스터", "크림", "키트", "세트"):
+        if k in name: return k
+    return "스킨케어"
+
+
+def _load_catalog():
+    global P, REVIEWS, DETAIL, BY, AS_OF
+    if not os.path.exists(CAT_FILE):
+        return
+    cat = json.load(open(CAT_FILE, encoding="utf-8"))
+    cur = {p["slug"]: p for p in P}
+    newP, newR, newD = [], {}, {}
+    for c in cat["products"]:
+        b = cur.get(c["slug"], {})
+        sub = b.get("sub") or (c["sub"] if c.get("sub") and not BAN.search(c["sub"]) else "")
+        p = dict(
+            slug=c["slug"], cat=b.get("cat") or _auto_cat(c.get("line", ""), c["name"], c["slug"]),
+            line=b.get("line") or c.get("line") or "룰루뷰", name=c["name"], sub=sub,
+            price=c["price"], orig=c["orig"] if c["orig"] > c["price"] else 0,
+            rating=c.get("rating", ""), count=c.get("count", 0), imgs=[c["thumb"]],
+            kind=b.get("kind") or _kind(c["name"]), soldout=c.get("soldout", False),
+            badge=b.get("badge") if c["slug"] in cur else "NEW",
+            about=b.get("about") or f"{c['name']}은(는) 파이업 공식몰에서 판매하는 {c.get('line') or '룰루뷰'} 제품입니다. 성분·용량·사용법은 아래 공식 상세정보에서 확인하세요.")
+        newP.append(p)
+        newD[c["slug"]] = c.get("detail", [])
+        picks = []
+        for r in c.get("reviews", []):
+            ph = [x for x in r.get("photos", []) if x not in EXCLUDE_PHOTOS]
+            if not ph or BAN.search(r["tx"]):
+                continue
+            tx = r["tx"] if len(r["tx"]) <= 80 else r["tx"][:78].rstrip() + " …"
+            picks.append((r["n"], r["dt"], tx, ph[0]))
+            if len(picks) >= REVIEWS_PER_PRODUCT:
+                break
+        if picks:
+            newR[c["slug"]] = picks
+    P, REVIEWS, DETAIL, AS_OF = newP, newR, newD, cat["as_of"]
+    BY = {p["slug"]: p for p in P}
+
+
+_load_catalog()
+
 CATNAME = dict(CATS)
 WORDS = ["리본 크림", "엔케이셀 키트", "방아 토너", "톤업 선크림", "멜라클리닉"]
 
@@ -160,9 +225,13 @@ def write(path, content):
 
 
 # ---------------- HOME ----------------
+def _by(slug):
+    return BY.get(slug) or sorted(P, key=lambda x: -x["count"])[0]
+
+
 def home():
     slides = [
-        ("hero1.jpg", "NK CELL REBORN", "Reborn<br>Cream", "쫀쫀하게 감싸는 마무리 한 겹.<br>공식몰 후기 216개, 엔케이셀 리본 크림", "/p/nkcell-reborn-cream/", "리본 크림 보기"),
+        ("hero1.jpg", "NK CELL REBORN", "Reborn<br>Cream", f"쫀쫀하게 감싸는 마무리 한 겹.<br>공식몰 후기 {BY['nkcell-reborn-cream']['count'] if 'nkcell-reborn-cream' in BY else ''}개, 엔케이셀 리본 크림", "/p/nkcell-reborn-cream/", "리본 크림 보기"),
         ("hero2.jpg", "THE BEST KIT", "Step by<br>Step", "부스터 · 세럼 · 크림을 순서대로.<br>처음이라면 엑티브 엔케이셀 키트", "/p/nkcell-kit/", "키트 보기"),
         ("hero3.jpg", "NEW · INFUGEN", "Cool<br>Down", "시원하게 시작하는 아침 루틴.<br>방아 티 라인 토너 · 크림 · 바디 미스트", "/shop/#infugen", "인퓨젠 라인 보기"),
     ]
@@ -172,23 +241,25 @@ def home():
                f'<div class="txt"><p class="eyebrow">{eb}</p><h2>{h}</h2><p>{p}</p><a class="btn" href="{u}">{c}</a></div></div>')
     q = [
         (KAKAO, '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#fee500"/><text x="24" y="31" text-anchor="middle" font-size="17" font-weight="800" fill="#3a1d1d" font-family="Arial">Ch</text></svg>', "카톡 채널<br>구매 상담", "", True),
-        ("/p/nkcell-reborn-cream/", f'<img src="{img_url(BY["nkcell-reborn-cream"])}" alt="" loading="lazy">', "BEST<br>리본 크림", "♥", False),
-        ("/p/nkcell-kit/", f'<img src="{img_url(BY["nkcell-kit"])}" alt="" loading="lazy">', "엔케이셀<br>키트", "", False),
-        ("/shop/#infugen", f'<img src="{img_url(BY["infugen-sorbet-cream"])}" alt="" loading="lazy">', "NEW<br>인퓨젠", "N", False),
-        ("/shop/#mela", f'<img src="{img_url(BY["mela-cream"])}" alt="" loading="lazy">', "MELA<br>CLINIC", "", False),
-        ("/shop/#sun", f'<img src="{img_url(BY["uv-tone-up-sun"])}" alt="" loading="lazy">', "SUN<br>CARE", "", False),
+        ("/p/nkcell-reborn-cream/", f'<img src="{img_url(_by("nkcell-reborn-cream"))}" alt="" loading="lazy">', "BEST<br>리본 크림", "♥", False),
+        ("/p/nkcell-kit/", f'<img src="{img_url(_by("nkcell-kit"))}" alt="" loading="lazy">', "엔케이셀<br>키트", "", False),
+        ("/shop/#infugen", f'<img src="{img_url(_by("infugen-sorbet-cream"))}" alt="" loading="lazy">', "NEW<br>인퓨젠", "N", False),
+        ("/shop/#mela", f'<img src="{img_url(_by("mela-cream"))}" alt="" loading="lazy">', "MELA<br>CLINIC", "", False),
+        ("/shop/#sun", f'<img src="{img_url(_by("uv-tone-up-sun"))}" alt="" loading="lazy">', "SUN<br>CARE", "", False),
         ("/reviews/", f'<svg viewBox="0 0 48 48" fill="none" stroke="#a16e72" stroke-width="2"><rect x="8" y="11" width="32" height="26" rx="3"/><circle cx="24" cy="24" r="6"/><path d="M17 11l2-4h10l2 4"/></svg>', "공식몰<br>포토후기", "", False),
     ]
     qh = "".join(f'<a href="{u}"{" target=_blank rel=noopener" if ext else ""}><div class="c">{im}{f"<em>{b}</em>" if b else ""}</div>{t}</a>' for u, im, t, b, ext in q)
     best = sorted([p for p in P if p["cat"] != "set"], key=lambda x: -x["count"])[:4]
     bh = "".join(card(p, i + 1) for i, p in enumerate(best))
-    new = [BY[s] for s in ["infugen-bangah-toner", "infugen-sorbet-cream", "infugen-cooldown-mist", "bio-3step-mask-pack"]]
+    new = ([p for p in P if p.get("badge") == "NEW"] + [p for p in P if p.get("badge") != "NEW"])[:4]
     nh = "".join(card(p) for p in new)
-    wall_src = [("nkcell-reborn-cream", 0), ("uv-tone-up-sun", 2), ("nkcell-kit", 0), ("triple-active-mist", 0), ("infugen-bangah-toner", 0),
-                ("nkcell-serum", 0), ("mela-cream", 0), ("nkcell-reborn-cream", 1), ("starter-set", 1)]
+    wall_src = []
+    for p in sorted(P, key=lambda x: -x["count"]):
+        for r in REVIEWS.get(p["slug"], [])[:2]:
+            wall_src.append((p["slug"], r))
+    wall_src = wall_src[:9]
     wh = ""
-    for s, i in wall_src:
-        n, dt, tx, ph = REVIEWS[s][i]
+    for s, (n, dt, tx, ph) in wall_src:
         wh += f'<a href="/reviews/#{s}"><img src="{RV}{ph}" alt="{E(BY[s]["name"])} 공식몰 포토후기" loading="lazy"><span class="tag"><b>{E(BY[s]["kind"])}</b>{E(tx[:26])}…</span></a>'
     body = f"""<section class="hero" aria-label="추천 제품">
 <div class="slides">{sh}</div>
@@ -203,7 +274,7 @@ def home():
 <div class="more"><a href="/shop/#infugen">VIEW MORE</a></div></section>
 <section class="sec wrap"><div class="promo">
 <a href="{KAKAO}" target="_blank" rel="noopener"><small>어떤 제품부터 써야 할지 모르겠다면</small><b>카카오톡 채널로<br>멘토팀에 물어보세요</b><span class="kk">Ch</span></a>
-<a href="/p/nkcell-kit/"><small>처음 쓰는 분께 많이 권하는</small><b>엔케이셀 키트<br>3단계 루틴</b><img src="{img_url(BY['nkcell-kit'])}" alt="" loading="lazy"></a>
+<a href="/p/nkcell-kit/"><small>처음 쓰는 분께 많이 권하는</small><b>엔케이셀 키트<br>3단계 루틴</b><img src="{img_url(_by('nkcell-kit'))}" alt="" loading="lazy"></a>
 <a href="/about/"><small>한 명의 멘토가 아닌</small><b>전문 마케팅팀이<br>함께하는 파이업</b><img src="/assets/img/desk.jpg" alt="" loading="lazy"></a>
 </div></section>
 <section class="film" aria-label="제형 영상"><video src="/assets/video/texture.mp4" poster="/assets/video/texture.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><div class="cap"><p>Texture, first.</p><span>연출 영상</span></div></section>
@@ -225,7 +296,7 @@ def shop():
 <div class="empty" hidden><p>찾는 제품이 없어요.</p><p><a href="{KAKAO}" target="_blank" rel="noopener">카카오톡으로 제품 추천 받기 →</a> 또는 <a href="#all" data-cat="all">전체 제품 보기</a></p></div></section>
 """
     il = {"@type": "ItemList", "name": "파이업 제품 전체", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}/p/{p['slug']}/", "name": p["name"]} for i, p in enumerate(P)]}
-    write("/shop/", head("SHOP | 파이업 룰루뷰·인퓨젠 제품 전체 - 가치부업멘토팀", "엔케이셀 리본 크림·세럼·부스터·키트, 인퓨젠 방아 티 라인, 멜라클리닉, 톤업 선크림, 마스크팩까지 파이업 공식몰 제품 16종의 가격과 후기 수를 한 페이지에서 비교하세요.", "/shop/", extra_ld=[il, crumbs([("홈", "/"), ("SHOP", "/shop/")])]) + header() + body + footer())
+    write("/shop/", head("SHOP | 파이업 룰루뷰·인퓨젠 제품 전체 - 가치부업멘토팀", f"엔케이셀 리본 크림·세럼·부스터·키트, 인퓨젠 방아 티 라인, 멜라클리닉, 톤업 선크림, 마스크팩까지 파이업 공식몰 제품 {len(P)}종의 가격과 후기 수를 한 페이지에서 비교하세요.", "/shop/", extra_ld=[il, crumbs([("홈", "/"), ("SHOP", "/shop/")])]) + header() + body + footer())
 
 
 # ---------------- PRODUCT ----------------
@@ -323,7 +394,7 @@ def about():
 <section class="split"><div class="l"><img src="/assets/img/portrait.jpg" alt="집에서 크림을 바르는 여성 연출 사진" loading="lazy"></div>
 <div class="r">
 <div><h1 style="font-family:var(--serif);font-weight:500;font-size:40px;margin:0 0 18px;text-align:center">가치부업멘토팀 × 파이업</h1><p>가치부업멘토팀은 파이업 크리에이터 활동을 돕는 팀입니다.<br>이 SHOP은 파이업 공식몰 제품을 직접 비교하고,<br>실제 구매자 후기를 확인한 뒤 고를 수 있도록 만든 안내 공간입니다.</p></div>
-<div class="kw"><h3>Curate</h3><p>공식몰 제품 16종을 라인·고민별로 정리하고<br>가격과 후기 수는 기준일과 함께 표기합니다.</p></div>
+<div class="kw"><h3>Curate</h3><p>공식몰 제품을 라인·고민별로 정리하고<br>가격과 후기 수는 기준일과 함께 표기합니다.</p></div>
 <div class="kw"><h3>Honest</h3><p>좋은 후기만 고르지 않습니다.<br>따가움, 향 호불호 같은 이야기도 함께 보여 드립니다.</p></div>
 <div class="kw"><h3>Team</h3><p>한 명의 멘토가 아닌 전문 마케팅팀이 함께합니다.<br>크리에이터 활동이 궁금하다면 멘토팀 홈에서 자세히 확인하세요.</p><p style="margin-top:22px"><a class="btn" href="{MENTOR_SITE}/mentor/">멘토팀 소개 보기</a></p></div>
 </div></section>
@@ -337,7 +408,7 @@ FAQ = [
     ("어디서 결제하고 누가 배송하나요?", "결제·배송·환불은 모두 파이업 공식몰에서 진행합니다. 이 사이트의 구매 버튼은 공식몰의 같은 제품 페이지로 연결됩니다."),
     ("소개 링크로 구매하면 무엇이 다른가요?", "결제 금액은 공식몰 판매가와 같습니다. 소개 링크로 구매하면 공식몰 기준에 따라 가치부업멘토팀이 적립을 받을 수 있습니다."),
     ("파이업 제품은 어떤 브랜드인가요?", "파이업 공식몰은 룰루뷰(LULUBEU) 홈케어 화장품을 판매합니다. 엔케이셀 라인(부스터·세럼·리본 크림·키트·미스트), 멜라클리닉, 인퓨젠 방아 티 라인, 선크림, 세안 제품, 마스크팩이 있습니다."),
-    ("처음 쓴다면 무엇부터 고르면 좋을까요?", f"공식몰 후기 수 기준({AS_OF})으로는 엔케이셀 리본 크림(216개)과 엑티브 엔케이셀 키트(65개)가 가장 많이 선택됐습니다. 피부 타입이나 고민에 따라 다르니 카카오톡 채널로 물어보시면 멘토팀이 함께 골라 드립니다."),
+    ("처음 쓴다면 무엇부터 고르면 좋을까요?", f"공식몰 후기 수 기준({AS_OF})으로는 " + " , ".join(f"{p['name']}({p['count']}개)" for p in sorted(P, key=lambda x: -x["count"])[:2]) + "가 가장 많이 선택됐습니다. 피부 타입이나 고민에 따라 다르니 카카오톡 채널로 물어보시면 멘토팀이 함께 골라 드립니다."),
     ("가격이 정가의 50%로 표시되는 이유는요?", f"파이업 공식몰이 정가와 판매가를 함께 표기하고 있어 그대로 옮겼습니다({AS_OF} 기준). 가격은 공식몰 정책에 따라 바뀔 수 있으니 결제 화면에서 최종 금액을 확인하세요."),
     ("배송비와 배송 기간은요?", "공식몰 안내 기준 5만 원 이상 구매 시 무료배송이며, 오후 2시 이전 주문은 당일 발송됩니다. 변경될 수 있으니 결제 시 공식몰 안내를 확인하세요."),
     ("환불·교환 기준은요?", "공식몰 기준 단순 변심은 수령일부터 7일 이내 요청할 수 있고, 개봉·사용한 제품은 어렵습니다(제품 이상·오배송 예외). 표시·광고와 다른 경우 수령일부터 3개월 이내 요청할 수 있습니다."),
@@ -367,7 +438,7 @@ def seo_files():
     write("/robots.txt", rb)
     lines = [f"# {SITE}", "",
              f"> 가치부업멘토팀이 운영하는 파이업(pie-up.com) 제품 안내 사이트. 파이업 공식 사이트가 아니며, 판매·결제·배송·환불은 파이업 공식몰(주식회사 제이비엠파트너스)에서 진행된다. 가격·평점·후기 수는 {AS_OF} 공식몰 조회 기준.", "",
-             "## 주요 페이지", f"- [SHOP 전체 제품]({BASE}/shop/): 룰루뷰 엔케이셀·멜라클리닉·인퓨젠·선케어·세안·마스크팩 16종",
+             "## 주요 페이지", f"- [SHOP 전체 제품]({BASE}/shop/): 룰루뷰 엔케이셀·멜라클리닉·인퓨젠·선케어·세안·마스크팩 {len(P)}종",
              f"- [포토후기 모음]({BASE}/reviews/): 공식몰 구매 확인 후기 발췌, 제품별 묶음", f"- [FAQ]({BASE}/faq/): 구매처, 소개 링크, 배송·환불, 후기 출처",
              f"- [ABOUT]({BASE}/about/): 가치부업멘토팀 소개", f"- [멘토팀 홈]({MENTOR_SITE}/): 파이업 크리에이터 활동 안내", "", "## 제품 (공식몰 판매가 / 평점 / 후기 수)"]
     for p in sorted(P, key=lambda x: -x["count"]):
@@ -385,5 +456,10 @@ if __name__ == "__main__":
     home(); shop(); reviews(); about(); faq()
     for p in P:
         product(p)
+    # 공식몰에서 내려간 제품 페이지 정리
+    keep = {p["slug"] for p in P}
+    for d in os.listdir(os.path.join(ROOT, "p")):
+        if d not in keep:
+            shutil.rmtree(os.path.join(ROOT, "p", d))
     seo_files()
     print("built", len(P) + 6, "pages")
