@@ -1,0 +1,37 @@
+{
+  "name": "파이업 SHOP",
+  "short_name": "파이업 SHOP",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#a16e72",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/assets/icon/shop-green-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon/shop-green-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon/shop-green-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://shop.pie-up.kr/app-shop.webmanifest"
+    }
+  ]
+}
