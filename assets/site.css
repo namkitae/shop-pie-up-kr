@@ -314,3 +314,5 @@ button{font:inherit;cursor:pointer}
 /* 공식몰 원본이 누워 있는 사진 보정 */
 img.rot90{transform:rotate(90deg)!important;transition:none!important}
 .rv:hover img.rot90,.wall a:hover img.rot90{transform:rotate(90deg)!important}
+/* 휴대폰 HDR 사진 밝기 깜박임 방지 */
+img{dynamic-range-limit:standard}

@@ -10,7 +10,7 @@ BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = "075fa8dc00f894cf9478bc9019bf318a50d6de4d"   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261210m"
+VER = "20261210n"
 E = html.escape
 
 
@@ -20,7 +20,18 @@ import re as _re
 ROTATE = {"261108-4735ae57862a.jpeg": 90}
 
 
+USED_PHOTOS = set()
+
+
+def rvsrc(ph):
+    """정리된 로컬 사진이 있으면 그것을, 없으면 공식몰 원본을 사용"""
+    USED_PHOTOS.add(ph)
+    return f"/assets/img/rv/{ph}.jpg" if os.path.exists(os.path.join(ROOT, "assets", "img", "rv", ph + ".jpg")) else f"{RV}{ph}"
+
+
 def rot(ph):
+    if os.path.exists(os.path.join(ROOT, "assets", "img", "rv", ph + ".jpg")):
+        return ""  # 로컬 사진은 회전이 이미 반영됨
     d = ROTATE.get(ph)
     return f' class="rot{d}"' if d else ""
 
@@ -276,7 +287,7 @@ def home():
     wall_src = wall_src[:9]
     wh = ""
     for s, (n, dt, tx, ph) in wall_src:
-        wh += f'<a href="/reviews/#{s}"><img{rot(ph)} src="{RV}{ph}" alt="{E(BY[s]["name"])} 공식몰 포토후기" loading="lazy"><span class="tag"><b>{E(BY[s]["kind"])}</b>{E(tx[:26])}…</span></a>'
+        wh += f'<a href="/reviews/#{s}"><img{rot(ph)} src="{rvsrc(ph)}" alt="{E(BY[s]["name"])} 공식몰 포토후기" loading="lazy"><span class="tag"><b>{E(BY[s]["kind"])}</b>{E(tx[:26])}…</span></a>'
     body = f"""<section class="hero" aria-label="추천 제품">
 <div class="slides">{sh}</div>
 <div class="ctl"><span class="bar"><i></i></span><span class="num">01 / 03</span><button type="button" data-prev aria-label="이전 배너">{ico('prev')}</button><button type="button" data-pause aria-label="자동 넘김 일시정지">{ico('pause')}</button><button type="button" data-next aria-label="다음 배너">{ico('next')}</button></div>
@@ -333,7 +344,7 @@ def product(p):
     so = '<p class="note"><b>조회 시점 기준 품절</b> — 공식몰에서 재입고 여부를 확인하세요.</p>' if p.get("soldout") else ""
     bd = f'<span class="badge{" new" if p.get("badge") == "NEW" else ""}">{p["badge"]}</span>' if p.get("badge") else ""
     rv = REVIEWS.get(s, [])
-    rvh = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img{rot(ph)} src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
+    rvh = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img{rot(ph)} src="{rvsrc(ph)}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
     rv_sec = (f'<div class="rv-row">{rvh}</div><p class="note" style="margin-top:18px">후기는 파이업 공식몰 구매 확인 후기 발췌이며 사용감에는 개인차가 있습니다. 전체 후기 {p["count"]}개는 <a href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰에서 확인</a>하세요.</p>'
               if rv else '<p class="empty">아직 공식몰 포토후기가 없는 제품입니다.</p>')
     krs = kr_for(s)
@@ -391,7 +402,7 @@ def reviews():
             continue
         rv = REVIEWS[s]
         total += len(rv)
-        cards_ = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img{rot(ph)} src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
+        cards_ = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img{rot(ph)} src="{rvsrc(ph)}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
         blocks += f"""<article class="rvb" id="{s}" data-c="{p["cat"]}"><div class="prod"><a class="im" href="/p/{s}/"><img src="{img_url(p)}" alt="{E(p["name"])}" loading="lazy"></a>
 <h2><a href="/p/{s}/">{E(p["name"])}</a></h2><p class="rate">공식몰 평점 <b>★ {p["rating"]}</b> · 후기 {p["count"]}개 · {won(p["price"])}</p>
 <div class="bt"><a class="btn rose" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰 후기 전체 · 구매</a><a class="btn line" href="/p/{s}/">제품 상세 보기</a></div></div>
@@ -552,4 +563,6 @@ if __name__ == "__main__":
         if d not in keep:
             shutil.rmtree(os.path.join(ROOT, "p", d))
     seo_files()
+    with open(os.path.join(ROOT, "tools", "used_photos.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join(sorted(USED_PHOTOS)) + "\n")
     print("built", len(P) + 6, "pages")
