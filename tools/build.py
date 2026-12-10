@@ -406,7 +406,7 @@ def reviews():
 # ---------------- KAKAO CREATOR REVIEWS ----------------
 KR_NOTE = ("작성자는 파이업 크리에이터로, 제품을 소개하면 적립을 받을 수 있어 <b>경제적 이해관계</b>가 있습니다. "
            "작성자 동의를 받아 단톡방 대화 원문 일부를 맞춤법 그대로 옮겼고, 닉네임은 앞 글자만 보이게 가렸습니다. "
-           "효능을 단정하는 문장과 얼굴이 나온 사진은 싣지 않았으며, 사용감에는 개인차가 있습니다.")
+           "사진은 작성자가 단톡방에 직접 올린 사용 사진이며(조명·카메라 영향 있음), 효능을 단정하는 문장과 사용 전후 비교 사진은 싣지 않았습니다. 사용감에는 개인차가 있습니다.")
 
 
 def kr_for(slug):
@@ -416,7 +416,9 @@ def kr_for(slug):
 
 
 def kr_card(r, here=None):
-    ph = f'<div class="im"><img src="/assets/img/kakao/{r["ph"]}" alt="{E(BY_ANY(r["s"][0]))} 크리에이터 사용 사진" loading="lazy"></div>' if r.get("ph") else ""
+    phs = r.get("ph") or []
+    phs = [phs] if isinstance(phs, str) else phs
+    ph = (f'<div class="im{" two" if len(phs) > 1 else ""}">' + "".join(f'<img src="/assets/img/kakao/{x}" alt="{E(BY_ANY(r["s"][0]))} 크리에이터 사용 사진" loading="lazy">' for x in phs) + "</div>") if phs else ""
     bub = "".join(f"<p>{E(t)}</p>" for t in r["t"])
     tags = "".join(f'<a href="/p/{x}/">{E(BY_ANY(x))}</a>' for x in r["s"] if x != here)
     neg = '<span class="neg">아쉬운 점</span>' if r.get("neg") else ""

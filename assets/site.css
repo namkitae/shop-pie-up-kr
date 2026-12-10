@@ -307,3 +307,6 @@ button{font:inherit;cursor:pointer}
 .more a+a{margin-left:10px}
 @media(max-width:900px){.kcs,.kb .kcs{grid-template-columns:1fr}}
 .kcs{align-items:start}
+.kc .im.two{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:none}
+.kc .im.two img{border-radius:8px}
+.kc .im img{object-position:center 30%}
