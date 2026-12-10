@@ -9,7 +9,7 @@ BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = ""   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261210h"
+VER = "20261210i"
 E = html.escape
 
 
@@ -19,12 +19,13 @@ CAT_FILE = os.path.join(ROOT, "tools", "catalog.json")
 # 효능·질병·수익 단정으로 읽힐 수 있는 후기/문구는 자동 게시하지 않음
 BAN = _re.compile(r"주름|미백|기미|잡티|밝아|화이트닝|탄력|리프팅|붓기|부기|여드름|트러블|아토피|치료|효과|개선|재생|흉터|모공|피부과|시술|보톡스|작아|안티에이징|세포|수익|돈 ?벌|부업")
 # 사람이 확인해 뺀 후기 사진(얼굴 노출·제품 무관 등). 새로 발견하면 여기에 파일명 추가
-EXCLUDE_PHOTOS = {"261024-3d3eca6ae3dc.jpeg", "261205-ca60cbe9d7a9.jpg"}
+EXCLUDE_PHOTOS = {"261024-3d3eca6ae3dc.jpeg", "261205-ca60cbe9d7a9.jpg", "261102-64e8b0761dca.png"}
 REVIEWS_PER_PRODUCT = 3
 
 
 def _auto_cat(line, name, slug):
     t = line + " " + name
+    if "세트" in t or slug.startswith(("pack", "starter")): return "set"
     if "인퓨젠" in t: return "infugen"
     if "멜라" in t: return "mela"
     if "선크림" in t or "썬" in t: return "sun"
@@ -49,6 +50,12 @@ def _load_catalog():
     newP, newR, newD = [], {}, {}
     for c in cat["products"]:
         b = cur.get(c["slug"], {})
+        is_set = "크리에이터 세트" in c.get("line", "")
+        if is_set:
+            comp = c["line"].split("·", 1)[-1].strip()
+            sub, about = f"구성: {comp}", (f"{c['name']}는 파이업 공식몰의 크리에이터 세트입니다(공식몰 기준 1인 1회 구매). 화장품 구성({comp})이 함께 들어 있으며, 크리에이터 신청은 선택입니다. "
+                                         "구매 금액 회수나 수익은 보장되지 않습니다. 구성·환불 규정은 아래 공식 상세정보와 공식몰 안내를 꼭 확인하세요.")
+            b = dict(b, sub=sub, about=about, line="크리에이터 세트")
         sub = b.get("sub") or (c["sub"] if c.get("sub") and not BAN.search(c["sub"]) else "")
         p = dict(
             slug=c["slug"], cat=b.get("cat") or _auto_cat(c.get("line", ""), c["name"], c["slug"]),
