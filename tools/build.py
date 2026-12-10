@@ -10,7 +10,7 @@ BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = "075fa8dc00f894cf9478bc9019bf318a50d6de4d"   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261211a"
+VER = "20261211b"
 E = html.escape
 
 
@@ -229,7 +229,7 @@ def footer():
 </footer>
 <div class="fab"><a class="k" href="{KAKAO}" target="_blank" rel="noopener" aria-label="카카오톡 상담">{ico('chat')}</a><button type="button" data-top aria-label="맨 위로">{ico('up')}</button></div>
 <script src="/assets/site.js?v={VER}" defer></script>
-<script>window.A2HS_CONF={{name:"파이업 SHOP",short:"파이업 SHOP",color:"#a16e72",icon:"https://shop.pie-up.kr/assets/icon/shop-green-180.png",sw:"/sw.js"}}</script>
+<script>window.A2HS_CONF={{name:"파이업 SHOP",short:"파이업 SHOP",color:"#4f7564",icon:"https://shop.pie-up.kr/assets/icon/shop-green-180.png",sw:"/sw.js"}}</script>
 <script src="/assets/a2hs.js?v={VER}" defer></script>
 </body></html>
 """

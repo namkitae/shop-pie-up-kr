@@ -12,9 +12,9 @@ button{font:inherit;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* top band */
-.band{background:var(--rose);color:#fff;font-size:13px;font-weight:600;text-align:center;padding:7px 44px;position:relative}
-.band a{color:#fff}
-.band button{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:18px;line-height:1;padding:6px}
+.band{background:#f6e7ea;color:#8a5a5f;border-bottom:1px solid #ecd6db;font-size:13px;font-weight:600;text-align:center;padding:7px 44px;position:relative}
+.band a{color:#8a5a5f}.band a:hover{color:#6f4549}
+.band button{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;color:#8a5a5f;font-size:18px;line-height:1;padding:6px}
 
 /* header */
 .hd{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .3s}
