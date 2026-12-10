@@ -9,7 +9,7 @@ BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = ""   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261210i"
+VER = "20261210j"
 E = html.escape
 
 
