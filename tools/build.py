@@ -330,7 +330,7 @@ def product(p):
               if rv else '<p class="empty">아직 공식몰 포토후기가 없는 제품입니다.</p>')
     krs = kr_for(s)
     kr_sec = (f'<section class="wrap" id="talk" style="scroll-margin-top:130px;padding-top:72px"><div class="sec-h"><h2>CREATOR TALK</h2><p>파이업 크리에이터 단톡방 실사용 대화 · 경제적 이해관계 있음</p></div>'
-              f'<div class="kcs">{"".join(kr_card(r, here=s) for r in krs[:4])}</div><p class="note" style="margin-top:18px">{KR_NOTE} '
+              f'<div class="kcs">{"".join(kr_card(r, here=s) for r in (krs[:3] + [x for x in krs[3:] if x.get("neg")][:1] if len(krs) > 4 else krs))}</div><p class="note" style="margin-top:18px">{KR_NOTE} '
               f'<a href="/reviews/kakao/#{s}">이 제품의 크리에이터 톡 후기 {len(krs)}건 모두 보기 →</a></p></section>') if krs else ""
     det = "".join(f'<img src="{IMG}{s}/{f}" alt="{E(p["name"])} 공식 상세 이미지 {i}" loading="lazy" decoding="async">' for i, f in enumerate(DETAIL.get(s, []), 1))
     rel = [x for x in P if x["cat"] == p["cat"] and x["slug"] != s][:4]
@@ -410,7 +410,9 @@ KR_NOTE = ("작성자는 파이업 크리에이터로, 제품을 소개하면 �
 
 
 def kr_for(slug):
-    return [r for r in KR if slug in r["s"]]
+    rs = [r for r in KR if slug in r["s"]]
+    # 이 제품이 주제인 후기 → 사진 있는 후기 → 아쉬운 점은 뒤로
+    return sorted(rs, key=lambda r: (r["s"][0] != slug, not r.get("ph"), bool(r.get("neg"))))
 
 
 def kr_card(r, here=None):

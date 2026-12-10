@@ -306,3 +306,4 @@ button{font:inherit;cursor:pointer}
 .kc .tg a{text-decoration:underline;margin-right:8px;color:#111}
 .more a+a{margin-left:10px}
 @media(max-width:900px){.kcs,.kb .kcs{grid-template-columns:1fr}}
+.kcs{align-items:start}
