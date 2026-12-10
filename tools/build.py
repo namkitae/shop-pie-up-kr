@@ -2,14 +2,14 @@
 """shop.pie-up.kr 정적 사이트 생성기.  python3 tools/build.py"""
 import json, os, html, shutil
 from datetime import date
-from data import P, REVIEWS, BY, CATS, IMG, RV, AS_OF, buy_url, home_ref, PACK_URL, KAKAO, MENTOR_SITE, REF
+from data import P, REVIEWS, DETAIL, BY, CATS, IMG, RV, AS_OF, buy_url, home_ref, PACK_URL, KAKAO, MENTOR_SITE, REF
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = ""   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261210f"
+VER = "20261210g"
 E = html.escape
 
 CATNAME = dict(CATS)
@@ -249,7 +249,7 @@ def product(p):
     rvh = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
     rv_sec = (f'<div class="rv-row">{rvh}</div><p class="note" style="margin-top:18px">후기는 파이업 공식몰 구매 확인 후기 발췌이며 사용감에는 개인차가 있습니다. 전체 후기 {p["count"]}개는 <a href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰에서 확인</a>하세요.</p>'
               if rv else '<p class="empty">아직 공식몰 포토후기가 없는 제품입니다.</p>')
-    det = "".join(f'<img src="{IMG}{s}/{f}" alt="{E(p["name"])} 공식 상세 이미지 {i}" loading="lazy">' for i, f in enumerate(p["imgs"][1:], 1))
+    det = "".join(f'<img src="{IMG}{s}/{f}" alt="{E(p["name"])} 공식 상세 이미지 {i}" loading="lazy" decoding="async">' for i, f in enumerate(DETAIL.get(s, []), 1))
     rel = [x for x in P if x["cat"] == p["cat"] and x["slug"] != s][:4]
     if len(rel) < 4:
         rel += [x for x in sorted(P, key=lambda x: -x["count"]) if x not in rel and x["slug"] != s][:4 - len(rel)]
@@ -270,7 +270,9 @@ def product(p):
 </div></div>
 <div class="ptabs"><nav class="tabs" aria-label="상세 메뉴"><a href="#info">상품정보</a><a href="#review">포토후기 ({len(rv)})</a><a href="#guide">구매안내</a></nav></div>
 <section class="wrap info" id="info" style="scroll-margin-top:130px"><h2>{E(p["name"])} 한눈에 보기</h2><p>{E(p["about"])}</p><table class="spec">{spech}</table>
-<p class="note" style="margin-top:22px">성분·용량·사용법 등 공식 상세정보는 파이업 공식몰 제품 페이지에서 확인하세요.</p><p style="margin-top:14px"><a class="btn line" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰에서 상세정보 보기</a></p></section>
+<h2 style="margin-top:56px">공식 상세정보</h2><p class="note">아래 상세 이미지는 파이업 공식몰 제품 페이지의 상세정보를 원문 그대로 보여 드립니다({AS_OF} 기준). 제품 표시·광고 내용은 판매처 기준이며, 사용 결과에는 개인차가 있습니다. 성분·용량·사용법은 공식몰 페이지에서도 확인하세요.</p>
+<div class="detail" id="det-{s}">{det}</div><button class="unfold" type="button" data-unfold="det-{s}">상세정보 더보기 ▾</button>
+<p style="margin-top:22px;text-align:center"><a class="btn line" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰 상세페이지에서 보기</a></p></section>
 <section class="wrap" id="review" style="scroll-margin-top:130px;padding-top:72px"><div class="sec-h"><h2>PHOTO REVIEW</h2><p>파이업 공식몰 구매 확인 후기</p></div>{rv_sec}</section>
 <section class="wrap info faq" id="guide" style="scroll-margin-top:130px"><h2>구매 전에 확인하세요</h2>{faqh}</section>
 <section class="sec wrap"><div class="sec-h"><h2>함께 보면 좋은 제품</h2></div><div class="grid">{relh}</div></section>
