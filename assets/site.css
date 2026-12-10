@@ -311,3 +311,6 @@ button{font:inherit;cursor:pointer}
 .kc .im.two img{height:auto;max-height:320px}
 .kc .im.two img{border-radius:8px}
 .kc .im img{object-position:center 30%}
+/* 공식몰 원본이 누워 있는 사진 보정 */
+img.rot90{transform:rotate(90deg)!important;transition:none!important}
+.rv:hover img.rot90,.wall a:hover img.rot90{transform:rotate(90deg)!important}

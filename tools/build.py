@@ -10,12 +10,20 @@ BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = "075fa8dc00f894cf9478bc9019bf318a50d6de4d"   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261210k"
+VER = "20261210m"
 E = html.escape
 
 
 # ---------------- 공식몰 자동 동기화 데이터(catalog.json) 병합 ----------------
 import re as _re
+# 공식몰 원본이 옆으로 누워 있는 후기 사진(시계방향 회전 각도)
+ROTATE = {"261108-4735ae57862a.jpeg": 90}
+
+
+def rot(ph):
+    d = ROTATE.get(ph)
+    return f' class="rot{d}"' if d else ""
+
 CAT_FILE = os.path.join(ROOT, "tools", "catalog.json")
 # 효능·질병·수익 단정으로 읽힐 수 있는 후기/문구는 자동 게시하지 않음
 BAN = _re.compile(r"주름|미백|기미|잡티|밝아|화이트닝|탄력|리프팅|붓기|부기|여드름|트러블|아토피|치료|효과|개선|재생|흉터|모공|피부과|시술|보톡스|작아|안티에이징|세포|수익|돈 ?벌|부업")
@@ -268,7 +276,7 @@ def home():
     wall_src = wall_src[:9]
     wh = ""
     for s, (n, dt, tx, ph) in wall_src:
-        wh += f'<a href="/reviews/#{s}"><img src="{RV}{ph}" alt="{E(BY[s]["name"])} 공식몰 포토후기" loading="lazy"><span class="tag"><b>{E(BY[s]["kind"])}</b>{E(tx[:26])}…</span></a>'
+        wh += f'<a href="/reviews/#{s}"><img{rot(ph)} src="{RV}{ph}" alt="{E(BY[s]["name"])} 공식몰 포토후기" loading="lazy"><span class="tag"><b>{E(BY[s]["kind"])}</b>{E(tx[:26])}…</span></a>'
     body = f"""<section class="hero" aria-label="추천 제품">
 <div class="slides">{sh}</div>
 <div class="ctl"><span class="bar"><i></i></span><span class="num">01 / 03</span><button type="button" data-prev aria-label="이전 배너">{ico('prev')}</button><button type="button" data-pause aria-label="자동 넘김 일시정지">{ico('pause')}</button><button type="button" data-next aria-label="다음 배너">{ico('next')}</button></div>
@@ -325,7 +333,7 @@ def product(p):
     so = '<p class="note"><b>조회 시점 기준 품절</b> — 공식몰에서 재입고 여부를 확인하세요.</p>' if p.get("soldout") else ""
     bd = f'<span class="badge{" new" if p.get("badge") == "NEW" else ""}">{p["badge"]}</span>' if p.get("badge") else ""
     rv = REVIEWS.get(s, [])
-    rvh = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
+    rvh = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img{rot(ph)} src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
     rv_sec = (f'<div class="rv-row">{rvh}</div><p class="note" style="margin-top:18px">후기는 파이업 공식몰 구매 확인 후기 발췌이며 사용감에는 개인차가 있습니다. 전체 후기 {p["count"]}개는 <a href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰에서 확인</a>하세요.</p>'
               if rv else '<p class="empty">아직 공식몰 포토후기가 없는 제품입니다.</p>')
     krs = kr_for(s)
@@ -351,13 +359,12 @@ def product(p):
 <div class="row"><a class="btn line" href="#review">포토후기 보기</a><a class="btn kakao" href="{KAKAO}" target="_blank" rel="noopener">카톡으로 상담</a></div></div>
 {so}<p class="note">구매 버튼은 가치부업멘토팀의 파이업 소개 링크입니다. 결제 금액은 공식몰과 같고, 결제·배송·환불은 파이업 공식몰에서 진행됩니다. 본 사이트는 파이업 공식 사이트가 아닙니다.</p></div>
 </div></div>
-<div class="ptabs"><nav class="tabs" aria-label="상세 메뉴"><a href="#info">상품정보</a><a href="#review">포토후기 ({len(rv)})</a>{f'<a href="#talk">톡 후기 ({len(krs)})</a>' if krs else ""}<a href="#guide">구매안내</a></nav></div>
+<div class="ptabs"><nav class="tabs" aria-label="상세 메뉴"><a href="#info">상품정보</a><a href="#review">포토후기 ({len(rv)})</a><a href="#guide">구매안내</a></nav></div>
 <section class="wrap info" id="info" style="scroll-margin-top:130px"><h2>{E(p["name"])} 한눈에 보기</h2><p>{E(p["about"])}</p><table class="spec">{spech}</table>
 <h2 style="margin-top:56px">공식 상세정보</h2><p class="note">아래 상세 이미지는 파이업 공식몰 제품 페이지의 상세정보를 원문 그대로 보여 드립니다({AS_OF} 기준). 제품 표시·광고 내용은 판매처 기준이며, 사용 결과에는 개인차가 있습니다. 성분·용량·사용법은 공식몰 페이지에서도 확인하세요.</p>
 <div class="detail" id="det-{s}">{det}</div><button class="unfold" type="button" data-unfold="det-{s}">상세정보 더보기 ▾</button>
 <p style="margin-top:22px;text-align:center"><a class="btn line" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰 상세페이지에서 보기</a></p></section>
 <section class="wrap" id="review" style="scroll-margin-top:130px;padding-top:72px"><div class="sec-h"><h2>PHOTO REVIEW</h2><p>파이업 공식몰 구매 확인 후기</p></div>{rv_sec}</section>
-{kr_sec}
 <section class="wrap info faq" id="guide" style="scroll-margin-top:130px"><h2>구매 전에 확인하세요</h2>{faqh}</section>
 <section class="sec wrap"><div class="sec-h"><h2>함께 보면 좋은 제품</h2></div><div class="grid">{relh}</div></section>
 """
@@ -384,7 +391,7 @@ def reviews():
             continue
         rv = REVIEWS[s]
         total += len(rv)
-        cards_ = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
+        cards_ = "".join(f'<a class="rv" href="{buy_url(s)}" target="_blank" rel="sponsored noopener"><div class="im"><img{rot(ph)} src="{RV}{ph}" alt="{E(p["name"])} 구매 후기 사진" loading="lazy"></div><div class="st">★★★★★</div><q>{E(tx)}</q><div class="who">{E(n)} · {dt}</div><span class="src">구매 확인 · 파이업 공식몰</span></a>' for n, dt, tx, ph in rv)
         blocks += f"""<article class="rvb" id="{s}" data-c="{p["cat"]}"><div class="prod"><a class="im" href="/p/{s}/"><img src="{img_url(p)}" alt="{E(p["name"])}" loading="lazy"></a>
 <h2><a href="/p/{s}/">{E(p["name"])}</a></h2><p class="rate">공식몰 평점 <b>★ {p["rating"]}</b> · 후기 {p["count"]}개 · {won(p["price"])}</p>
 <div class="bt"><a class="btn rose" href="{buy_url(s)}" target="_blank" rel="sponsored noopener">공식몰 후기 전체 · 구매</a><a class="btn line" href="/p/{s}/">제품 상세 보기</a></div></div>
