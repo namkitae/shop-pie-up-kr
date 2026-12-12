@@ -140,7 +140,9 @@ def ld(obj):
 
 ORG_LD = {"@type": "Organization", "@id": BASE + "/#org", "name": ORG, "alternateName": ["가치멘토팀", "가치부업"],
           "url": BASE + "/", "sameAs": [MENTOR_SITE + "/", KAKAO_CH], "logo": BASE + "/assets/img/logo.png"}
-SITE_LD = {"@type": "WebSite", "@id": BASE + "/#site", "name": SITE, "url": BASE + "/", "inLanguage": "ko-KR", "publisher": {"@id": BASE + "/#org"}}
+# 우선 키워드 (사용자 지시 2026-12-12): 파이업 최우선. 이 사이트는 화장품 안내라 띄부띄부·릴픽스는 조직 정보·ABOUT에만 쓴다.
+ORG_LD["knowsAbout"] = ["파이업", "띄부띄부", "릴픽스", "파이업 크리에이터", "룰루뷰", "인퓨젠"]
+SITE_LD = {"@type": "WebSite", "@id": BASE + "/#site", "name": SITE, "alternateName": ["파이업 SHOP", "파이업 제품 후기"], "keywords": "파이업, 파이업 화장품, 파이업 후기, 룰루뷰, 엔케이셀, 인퓨젠", "inLanguage": "ko-KR", "publisher": {"@id": BASE + "/#org"}}
 
 
 def crumbs(items):
@@ -159,6 +161,7 @@ def head(title, desc, path, og=None, extra_ld=None, robots="index,follow"):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title>
 <meta name="description" content="{E(desc)}">
+<meta name="keywords" content="파이업, 파이업 화장품, 파이업 후기, 파이업 크리에이터, 룰루뷰, 엔케이셀, 인퓨젠">
 <link rel="canonical" href="{BASE}{path}">
 <meta name="robots" content="{robots}">
 <meta name="author" content="{ORG}">
@@ -298,7 +301,7 @@ def home():
 <div class="ctl"><span class="bar"><i></i></span><span class="num">01 / 03</span><button type="button" data-prev aria-label="이전 배너">{ico('prev')}</button><button type="button" data-pause aria-label="자동 넘김 일시정지">{ico('pause')}</button><button type="button" data-next aria-label="다음 배너">{ico('next')}</button></div>
 <span class="staged">연출 이미지</span>
 </section>
-<h1 class="sr">가치부업멘토팀 × 파이업 SHOP — 룰루뷰 엔케이셀·인퓨젠 제품과 공식몰 후기 모음</h1>
+<h1 class="sr">파이업 SHOP — 파이업 룰루뷰 엔케이셀·인퓨젠 제품과 공식몰 후기 모음 (가치부업멘토팀)</h1>
 <nav class="quick" aria-label="바로가기">{qh}</nav>
 <section class="sec wrap"><div class="sec-h reveal"><h2>BEST SELLER</h2><p>파이업 공식몰 후기 많은 순 · {AS_OF} 기준</p></div><div class="grid">{bh}</div><div class="more"><a href="/shop/">VIEW MORE</a></div></section>
 <section class="sec wrap"><div class="sec-h reveal"><h2>NEW ARRIVALS</h2><p>방아 티 인퓨젠 라인과 3스텝 마스크팩</p></div>
@@ -312,9 +315,9 @@ def home():
 <section class="film" aria-label="제형 영상"><video src="/assets/video/texture.mp4" poster="/assets/video/texture.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><div class="cap"><p>Texture, first.</p><span>연출 영상</span></div></section>
 <section class="sec"><div class="sec-h reveal"><h2>PHOTO REVIEW</h2><p>파이업 공식몰 '구매 확인' 포토후기 · 사진을 누르면 제품별 후기로 이동</p></div><div class="wall">{wh}</div><div class="more"><a href="/reviews/">공식몰 후기 전체 보기</a><a href="/reviews/kakao/">크리에이터 톡 후기 보기</a></div></section>
 """
-    desc = "룰루뷰 엔케이셀 리본 크림, 키트, 인퓨젠 방아 토너, 톤업 선크림까지 파이업 제품을 한눈에. 공식몰 가격·평점·포토후기와 구매 링크를 가치부업멘토팀이 정리했습니다."
+    desc = "파이업 제품을 한눈에. 룰루뷰 엔케이셀 리본 크림, 키트, 인퓨젠 방아 토너, 톤업 선크림까지 파이업 공식몰 가격·평점·포토후기와 구매 링크를 가치부업멘토팀이 정리했습니다."
     itemlist = {"@type": "ItemList", "name": "BEST SELLER", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}/p/{p['slug']}/", "name": p["name"]} for i, p in enumerate(best)]}
-    write("/", head("가치부업멘토팀 × 파이업 SHOP | 룰루뷰 엔케이셀·인퓨젠 제품과 후기", desc, "/", extra_ld=[itemlist]) + header() + body + footer())
+    write("/", head("파이업 SHOP | 룰루뷰 엔케이셀·인퓨젠 제품과 후기 - 가치부업멘토팀 × 파이업", desc, "/", extra_ld=[itemlist]) + header() + body + footer())
 
 
 # ---------------- SHOP ----------------
@@ -328,7 +331,7 @@ def shop():
 <div class="empty" hidden><p>찾는 제품이 없어요.</p><p><a href="{KAKAO}" target="_blank" rel="noopener">카카오톡으로 제품 추천 받기 →</a> 또는 <a href="#all" data-cat="all">전체 제품 보기</a></p></div></section>
 """
     il = {"@type": "ItemList", "name": "파이업 제품 전체", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{BASE}/p/{p['slug']}/", "name": p["name"]} for i, p in enumerate(P)]}
-    write("/shop/", head("SHOP | 파이업 룰루뷰·인퓨젠 제품 전체 - 가치부업멘토팀", f"엔케이셀 리본 크림·세럼·부스터·키트, 인퓨젠 방아 티 라인, 멜라클리닉, 톤업 선크림, 마스크팩까지 파이업 공식몰 제품 {len(P)}종의 가격과 후기 수를 한 페이지에서 비교하세요.", "/shop/", extra_ld=[il, crumbs([("홈", "/"), ("SHOP", "/shop/")])]) + header() + body + footer())
+    write("/shop/", head(f"파이업 제품 전체 {len(P)}종 | 룰루뷰·인퓨젠 가격·후기 비교 - 가치부업멘토팀", f"엔케이셀 리본 크림·세럼·부스터·키트, 인퓨젠 방아 티 라인, 멜라클리닉, 톤업 선크림, 마스크팩까지 파이업 공식몰 제품 {len(P)}종의 가격과 후기 수를 한 페이지에서 비교하세요.", "/shop/", extra_ld=[il, crumbs([("홈", "/"), ("SHOP", "/shop/")])]) + header() + body + footer())
 
 
 # ---------------- PRODUCT ----------------
@@ -391,8 +394,8 @@ def product(p):
             "offers": {"@type": "Offer", "price": p["price"], "priceCurrency": "KRW", "availability": avail, "url": buy_url(s).split("?")[0],
                        "seller": {"@type": "Organization", "name": "파이업 공식몰 (주식회사 제이비엠파트너스)", "url": "https://pie-up.com"}}}
     faq_ld = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
-    title = f"{p['name']} 가격·후기 | 파이업 공식몰 {won(p['price'])} - 가치부업멘토팀"
-    desc = f"{p['name']}: {p['sub']}. 파이업 공식몰 판매가 {won(p['price'])}" + (f", 평점 {p['rating']}·후기 {p['count']}개" if p["count"] else "") + f"({AS_OF} 기준). 포토후기와 구매 안내를 확인하세요."
+    title = f"파이업 {p['name']} 가격·후기 | 공식몰 {won(p['price'])} - 가치부업멘토팀"
+    desc = f"파이업 {p['name']}: {p['sub']}. 공식몰 판매가 {won(p['price'])}" + (f", 평점 {p['rating']}·후기 {p['count']}개" if p["count"] else "") + f"({AS_OF} 기준). 포토후기와 구매 안내를 확인하세요."
     write(f"/p/{s}/", head(title, desc, f"/p/{s}/", og=img_url(p), extra_ld=[prod, faq_ld, crumbs([("홈", "/"), ("SHOP", "/shop/"), (p["name"], f"/p/{s}/")])]) + header() + body + footer())
 
 
@@ -502,10 +505,10 @@ def about():
 <div><h1 style="font-family:var(--serif);font-weight:500;font-size:40px;margin:0 0 18px;text-align:center">가치부업멘토팀 × 파이업</h1><p>가치부업멘토팀은 파이업 크리에이터 활동을 돕는 팀입니다.<br>이 SHOP은 파이업 공식몰 제품을 직접 비교하고,<br>실제 구매자 후기를 확인한 뒤 고를 수 있도록 만든 안내 공간입니다.</p></div>
 <div class="kw"><h3>Curate</h3><p>공식몰 제품을 라인·고민별로 정리하고<br>가격과 후기 수는 기준일과 함께 표기합니다.</p></div>
 <div class="kw"><h3>Honest</h3><p>좋은 후기만 고르지 않습니다.<br>따가움, 향 호불호 같은 이야기도 함께 보여 드립니다.</p></div>
-<div class="kw"><h3>Team</h3><p>한 명의 멘토가 아닌 전문 마케팅팀이 함께합니다.<br>크리에이터 활동이 궁금하다면 멘토팀 홈에서 자세히 확인하세요.</p><p style="margin-top:22px"><a class="btn" href="{MENTOR_SITE}/mentor/">멘토팀 소개 보기</a></p></div>
+<div class="kw"><h3>Team</h3><p>한 명의 멘토가 아닌 전문 마케팅팀이 함께합니다.<br>파이업 크리에이터 활동과 함께 <a href="{MENTOR_SITE}/ddbu/">띄부띄부</a>(AI 원고 일감)·<a href="{MENTOR_SITE}/reelfix/">릴픽스</a>(AI 영상 일감) 부업도 안내합니다.<br>크리에이터 활동이 궁금하다면 멘토팀 홈에서 자세히 확인하세요.</p><p style="margin-top:22px"><a class="btn" href="{MENTOR_SITE}/mentor/">멘토팀 소개 보기</a></p></div>
 </div></section>
 """
-    write("/about/", head("ABOUT | 가치부업멘토팀 × 파이업 SHOP 이야기", "가치부업멘토팀이 파이업 공식몰 제품과 실제 구매 후기를 정리한 이유. 한 명의 멘토가 아닌 전문 마케팅팀이 파이업 크리에이터 활동을 함께합니다.", "/about/", extra_ld=[crumbs([("홈", "/"), ("ABOUT", "/about/")])]) + header() + body + footer())
+    write("/about/", head("파이업 SHOP 소개 | 파이업·띄부띄부·릴픽스 가치부업멘토팀", "파이업 공식몰 제품과 실제 구매 후기를 가치부업멘토팀이 정리한 이유. 한 명의 멘토가 아닌 전문 마케팅팀이 파이업 크리에이터 활동과 띄부띄부·릴픽스 부업을 함께합니다.", "/about/", extra_ld=[crumbs([("홈", "/"), ("ABOUT", "/about/")])]) + header() + body + footer())
 
 
 # ---------------- FAQ ----------------
@@ -526,7 +529,7 @@ def faq():
 <section class="wrap info faq" style="padding-top:8px">{faqh}<p class="more" style="margin-top:48px"><a class="btn kakao" href="{KAKAO}" target="_blank" rel="noopener" style="border:0;color:#191919">카카오톡으로 더 물어보기</a></p></section>
 """
     faq_ld = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
-    write("/faq/", head("FAQ | 파이업 제품 구매처·배송·환불 - 가치부업멘토팀", "어디서 결제하고 누가 배송하나요? 처음이라면 무엇부터 고를까요? 배송비·환불 기준까지, 파이업 제품 구매 전 자주 묻는 질문 7가지.", "/faq/", extra_ld=[faq_ld, crumbs([("홈", "/"), ("FAQ", "/faq/")])]) + header() + body + footer())
+    write("/faq/", head("파이업 제품 FAQ | 구매처·배송·환불 - 가치부업멘토팀", "어디서 결제하고 누가 배송하나요? 처음이라면 무엇부터 고를까요? 배송비·환불 기준까지, 파이업 제품 구매 전 자주 묻는 질문 7가지.", "/faq/", extra_ld=[faq_ld, crumbs([("홈", "/"), ("FAQ", "/faq/")])]) + header() + body + footer())
 
 
 # ---------------- SEO FILES ----------------
@@ -540,7 +543,7 @@ def seo_files():
     rb = "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n"
     write("/robots.txt", rb)
     lines = [f"# {SITE}", "",
-             f"> 가치부업멘토팀이 운영하는 파이업(pie-up.com) 제품 안내 사이트. 파이업 공식 사이트가 아니며, 판매·결제·배송·환불은 파이업 공식몰(주식회사 제이비엠파트너스)에서 진행된다. 가격·평점·후기 수는 {AS_OF} 공식몰 조회 기준.", "",
+             f"> 파이업 제품 · 파이업 화장품 후기 안내 사이트. 파이업 · 띄부띄부 · 릴픽스 부업을 돕는 가치부업멘토팀이 운영하는 파이업(pie-up.com) 제품 안내 사이트. 파이업 공식 사이트가 아니며, 판매·결제·배송·환불은 파이업 공식몰(주식회사 제이비엠파트너스)에서 진행된다. 가격·평점·후기 수는 {AS_OF} 공식몰 조회 기준.", "",
              "## 주요 페이지", f"- [SHOP 전체 제품]({BASE}/shop/): 룰루뷰 엔케이셀·멜라클리닉·인퓨젠·선케어·세안·마스크팩 {len(P)}종",
              f"- [포토후기 모음]({BASE}/reviews/): 공식몰 구매 확인 후기 발췌, 제품별 묶음", f"- [크리에이터 톡 후기]({BASE}/reviews/kakao/): 파이업 크리에이터 단톡방 실사용 대화 발췌(작성자 동의, 경제적 이해관계 있음), 제품별 묶음", f"- [FAQ]({BASE}/faq/): 구매처, 소개 링크, 배송·환불, 후기 출처",
              f"- [ABOUT]({BASE}/about/): 가치부업멘토팀 소개", f"- [멘토팀 홈]({MENTOR_SITE}/): 파이업 크리에이터 활동 안내", "", "## 제품 (공식몰 판매가 / 평점 / 후기 수)"]
