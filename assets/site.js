@@ -20,9 +20,7 @@
   if(hero){
     var sl=hero.querySelectorAll('.slide'),bar=hero.querySelector('.bar i'),num=hero.querySelector('.num'),cur=0,t,paused=false,pb=hero.querySelector('[data-pause]');
     var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var hv=hero.querySelector('video.hv');if(hv&&reduce){hv.removeAttribute('autoplay');hv.pause()}
-    function vid(){if(!hv)return;if(sl[cur].contains(hv)&&!reduce){var pr=hv.play();if(pr&&pr.catch)pr.catch(function(){})}else hv.pause()}
-    function go(n){sl[cur].classList.remove('on');cur=(n+sl.length)%sl.length;sl[cur].classList.add('on');vid();num.textContent=('0'+(cur+1)).slice(-2)+' / '+('0'+sl.length).slice(-2);bar.classList.remove('run');void bar.offsetWidth;if(!reduce)bar.classList.add('run');clearTimeout(t);if(!paused&&!reduce)t=setTimeout(function(){go(cur+1)},5500)}
+    function go(n){sl[cur].classList.remove('on');cur=(n+sl.length)%sl.length;sl[cur].classList.add('on');num.textContent=('0'+(cur+1)).slice(-2)+' / '+('0'+sl.length).slice(-2);bar.classList.remove('run');void bar.offsetWidth;if(!reduce)bar.classList.add('run');clearTimeout(t);if(!paused&&!reduce)t=setTimeout(function(){go(cur+1)},5500)}
     hero.querySelector('[data-prev]').addEventListener('click',function(){go(cur-1)});
     hero.querySelector('[data-next]').addEventListener('click',function(){go(cur+1)});
     pb.addEventListener('click',function(){paused=!paused;hero.classList.toggle('paused',paused);pb.setAttribute('aria-label',paused?'자동 넘김 재생':'자동 넘김 일시정지');pb.innerHTML=paused?'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 5l12 7-12 7z" fill="#111"/></svg>':'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="#111"/></svg>';if(!paused)go(cur);else clearTimeout(t)});

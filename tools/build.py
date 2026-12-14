@@ -10,7 +10,7 @@ BASE = "https://shop.pie-up.kr"
 SITE = "가치부업멘토팀 × 파이업 SHOP"
 ORG = "가치부업멘토팀"
 NAVER_VERIFY = "075fa8dc00f894cf9478bc9019bf318a50d6de4d"   # 네이버 서치어드바이저 HTML 태그 content 값
-VER = "20261214a"
+VER = "20261214b"
 E = html.escape
 
 
@@ -272,13 +272,7 @@ def home():
     ]
     sh = ""
     for i, (im, eb, h, p, u, c) in enumerate(slides):
-        if i == 0:
-            # 첫 장: 크림 제형 영상(연출). 포스터를 먼저 보여 주고, 이 장이 보일 때만 재생(site.js)
-            media = ('<video class="hv" src="/assets/video/texture.mp4" poster="/assets/video/texture.jpg" '
-                     'autoplay muted loop playsinline preload="auto" aria-hidden="true" width="1280" height="720"></video>')
-        else:
-            media = f'<img src="/assets/img/{im}" alt="" loading="lazy" width="1344" height="752">'
-        sh += (f'<div class="slide{" on" if i == 0 else ""}{" v" if i == 0 else ""}">{media}'
+        sh += (f'<div class="slide{" on" if i == 0 else ""}"><img src="/assets/img/{im}" alt="" {"fetchpriority=high" if i == 0 else "loading=lazy"} width="1344" height="752">'
                f'<div class="txt"><p class="eyebrow">{eb}</p><h2>{h}</h2><p>{p}</p><a class="btn" href="{u}">{c}</a></div></div>')
     q = [
         (KAKAO, '<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="14" fill="#fee500"/><text x="24" y="31" text-anchor="middle" font-size="17" font-weight="800" fill="#3a1d1d" font-family="Arial">Ch</text></svg>', "카톡 채널<br>구매 상담", "", True),
@@ -305,7 +299,7 @@ def home():
     body = f"""<section class="hero" aria-label="추천 제품">
 <div class="slides">{sh}</div>
 <div class="ctl"><span class="bar"><i></i></span><span class="num">01 / 03</span><button type="button" data-prev aria-label="이전 배너">{ico('prev')}</button><button type="button" data-pause aria-label="자동 넘김 일시정지">{ico('pause')}</button><button type="button" data-next aria-label="다음 배너">{ico('next')}</button></div>
-<span class="staged">연출 이미지 · 영상</span>
+<span class="staged">연출 이미지</span>
 </section>
 <h1 class="sr">파이업 SHOP — 파이업 룰루뷰 엔케이셀·인퓨젠 제품과 공식몰 후기 모음 (가치부업멘토팀)</h1>
 <nav class="quick" aria-label="바로가기">{qh}</nav>
