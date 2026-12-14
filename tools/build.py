@@ -267,8 +267,8 @@ def _by(slug):
 def home():
     slides = [
         ("hero1.jpg", "NK CELL REBORN", "Reborn<br>Cream", f"쫀쫀하게 감싸는 마무리 한 겹.<br>공식몰 후기 {BY['nkcell-reborn-cream']['count'] if 'nkcell-reborn-cream' in BY else ''}개, 엔케이셀 리본 크림", "/p/nkcell-reborn-cream/", "리본 크림 보기"),
-        ("hero2.jpg", "THE BEST KIT", "Step by<br>Step", "부스터 · 세럼 · 크림을 순서대로.<br>처음이라면 엑티브 엔케이셀 키트", "/p/nkcell-kit/", "키트 보기"),
-        ("hero3.jpg", "NEW · INFUGEN", "Cool<br>Down", "시원하게 시작하는 아침 루틴.<br>방아 티 라인 토너 · 크림 · 바디 미스트", "/shop/#infugen", "인퓨젠 라인 보기"),
+        ("hero2-logo.jpg", "THE BEST KIT", "Step by<br>Step", "부스터 · 세럼 · 크림을 순서대로.<br>처음이라면 엑티브 엔케이셀 키트", "/p/nkcell-kit/", "키트 보기"),
+        ("hero3-logo.jpg", "NEW · INFUGEN", "Cool<br>Down", "시원하게 시작하는 아침 루틴.<br>방아 티 라인 토너 · 크림 · 바디 미스트", "/shop/#infugen", "인퓨젠 라인 보기"),
     ]
     sh = ""
     for i, (im, eb, h, p, u, c) in enumerate(slides):
