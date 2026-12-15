@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-11",
+ "as_of": "2026-12-15",
  "products": [
   {
    "slug": "pack-detox",
@@ -282,9 +282,20 @@
    "soldout": false,
    "thumb": "main.jpg",
    "detail": [],
-   "count": 0,
-   "rating": "",
-   "reviews": []
+   "count": 1,
+   "rating": "5.0",
+   "reviews": [
+    {
+     "n": "염민*",
+     "dt": "2026-12-15",
+     "tx": "생각보다 폼클렌져가 쫀쫀하고 그 버블에센스는 니들샷마냥 따가운데 뭔가 촉촉해진 기분이었어요!!! 근데 예민하신분들은 자주 바르시면 안될것 같아요!!",
+     "photos": [
+      "261215-f7de57b60dd1.jpeg",
+      "261215-94cf14a02ab9.jpeg",
+      "261215-216b121c732b.jpeg"
+     ]
+    }
+   ]
   },
   {
    "slug": "starter-pack",
