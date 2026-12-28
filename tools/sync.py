@@ -59,9 +59,15 @@ def product(slug):
     soup = get(f"/p/{slug}")
     d = {}
     og = soup.select_one('meta[property="og:image"]')
-    d["thumb"] = og["content"].split("/static/products/")[-1].split("/", 1)[-1] if og and "/static/products/" in og.get("content", "") else ""
-    d["detail"] = [img.get("src", "").split("?")[0].split(f"/static/products/{slug}/")[-1]
-                   for img in soup.select(".detail-cuts img") if f"/static/products/{slug}/" in img.get("src", "")]
+    # 이미지 폴더가 제품 주소(slug)와 다를 수 있음 (예: /p/saeang-dabit → /static/products/saeang-dabit-3s/)
+    # → og:image에서 실제 폴더(dir)를 읽어 저장하고, 상세 이미지도 그 폴더 기준으로 수집
+    path = og["content"].split("?")[0].split("/static/products/")[-1] if og and "/static/products/" in og.get("content", "") else ""
+    folder, _, d["thumb"] = path.rpartition("/")
+    if folder and folder != slug:
+        d["dir"] = folder
+    base = f"/static/products/{folder or slug}/"
+    d["detail"] = [img.get("src", "").split("?")[0].split(base)[-1]
+                   for img in soup.select(".detail-cuts img") if base in img.get("src", "")]
     head = soup.find(lambda t: t.name == "h2" and re.search(r"구매평\s*[\d,]+개", t.get_text()))
     d["count"] = num(re.search(r"([\d,]+)개", head.get_text()).group(1)) if head else 0
     rate = soup.find(lambda t: t.name == "span" and re.match(r"^★\s*[\d.]+$", t.get_text(strip=True)))

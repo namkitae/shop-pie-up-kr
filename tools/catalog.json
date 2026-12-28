@@ -1977,10 +1977,26 @@
    "orig": 0,
    "soldout": true,
    "thumb": "thumb.jpg",
-   "detail": [],
+   "detail": [
+    "d01.jpg",
+    "d02.jpg",
+    "d03.jpg",
+    "d04.jpg",
+    "d05.jpg",
+    "d06.jpg",
+    "d07.jpg",
+    "d08.jpg",
+    "d09.jpg",
+    "d10.jpg",
+    "d11.jpg",
+    "d12.jpg",
+    "d13.jpg",
+    "d14.jpg"
+   ],
    "count": 0,
    "rating": "",
-   "reviews": []
+   "reviews": [],
+   "dir": "saeang-dabit-3s"
   }
  ]
 }

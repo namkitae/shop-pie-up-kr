@@ -82,7 +82,7 @@ def _load_catalog():
             slug=c["slug"], cat=b.get("cat") or _auto_cat(c.get("line", ""), c["name"], c["slug"]),
             line=b.get("line") or c.get("line") or "룰루뷰", name=c["name"], sub=sub,
             price=c["price"], orig=c["orig"] if c["orig"] > c["price"] else 0,
-            rating=c.get("rating", ""), count=c.get("count", 0), imgs=[c["thumb"]],
+            rating=c.get("rating", ""), count=c.get("count", 0), imgs=[c["thumb"]], dir=c.get("dir") or c["slug"],
             kind=b.get("kind") or _kind(c["name"]), soldout=c.get("soldout", False),
             badge=b.get("badge") if c["slug"] in cur else "NEW",
             about=b.get("about") or f"{c['name']}은(는) 파이업 공식몰에서 판매하는 {c.get('line') or '룰루뷰'} 제품입니다. 성분·용량·사용법은 아래 공식 상세정보에서 확인하세요.")
@@ -131,7 +131,7 @@ def ico(name):
 
 
 def img_url(p, i=0):
-    return IMG + p["slug"] + "/" + p["imgs"][i]
+    return IMG + p.get("dir", p["slug"]) + "/" + p["imgs"][i]
 
 
 def ld(obj):
@@ -362,7 +362,7 @@ def product(p):
     kr_sec = (f'<section class="wrap" id="talk" style="scroll-margin-top:130px;padding-top:72px"><div class="sec-h"><h2>CREATOR TALK</h2><p>파이업 크리에이터 단톡방 실사용 대화 · 경제적 이해관계 있음</p></div>'
               f'<div class="kcs">{"".join(kr_card(r, here=s) for r in (krs[:3] + [x for x in krs[3:] if x.get("neg")][:1] if len(krs) > 4 else krs))}</div><p class="note" style="margin-top:18px">{KR_NOTE} '
               f'<a href="/reviews/kakao/#{s}">이 제품의 크리에이터 톡 후기 {len(krs)}건 모두 보기 →</a></p></section>') if krs else ""
-    det = "".join(f'<img src="{IMG}{s}/{f}" alt="{E(p["name"])} 공식 상세 이미지 {i}" loading="lazy" decoding="async">' for i, f in enumerate(DETAIL.get(s, []), 1))
+    det = "".join(f'<img src="{IMG}{p.get("dir", s)}/{f}" alt="{E(p["name"])} 공식 상세 이미지 {i}" loading="lazy" decoding="async">' for i, f in enumerate(DETAIL.get(s, []), 1))
     rel = [x for x in P if x["cat"] == p["cat"] and x["slug"] != s][:4]
     if len(rel) < 4:
         rel += [x for x in sorted(P, key=lambda x: -x["count"]) if x not in rel and x["slug"] != s][:4 - len(rel)]
