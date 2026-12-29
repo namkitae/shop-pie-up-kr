@@ -1,10 +1,60 @@
 {
- "as_of": "2026-12-27",
+ "as_of": "2026-12-30",
  "products": [
+  {
+   "slug": "sanidoc-cream-4set",
+   "line": "기획 · 150ml x 4",
+   "name": "새니닥 세라파인 바쿠치올 바디크림 4개 세트",
+   "sub": "바쿠치올 바디크림 4개 묶음. 낱개보다 43,000원 싸게.",
+   "price": 149000,
+   "orig": 192000,
+   "soldout": false,
+   "thumb": "thumb.jpg",
+   "dir": "sanidoc-cerafine-body-cream",
+   "detail": [
+    "d01.jpg",
+    "d02.jpg",
+    "d03.jpg",
+    "d04.jpg",
+    "d05.jpg",
+    "d06.jpg",
+    "d07.jpg",
+    "d08.jpg",
+    "d09.jpg",
+    "d10.jpg",
+    "d11.jpg",
+    "d12.jpg",
+    "d13.jpg",
+    "d14.jpg",
+    "d15.jpg",
+    "d16.jpg",
+    "d17.jpg"
+   ],
+   "count": 0,
+   "rating": "",
+   "reviews": []
+  },
+  {
+   "slug": "sanidoc-wash-3set",
+   "line": "기획 · 500ml x 3",
+   "name": "새니닥 세라파인 포밍 바디워시 3개 세트",
+   "sub": "약산성 포밍 바디워시 3개 묶음. 낱개보다 12,000원 싸게.",
+   "price": 102000,
+   "orig": 114000,
+   "soldout": false,
+   "thumb": "thumb.jpg",
+   "dir": "sanidoc-cerafine-body-wash",
+   "detail": [
+    "d01.jpg"
+   ],
+   "count": 0,
+   "rating": "",
+   "reviews": []
+  },
   {
    "slug": "saeang-launch-set",
    "line": "기획 · 14점 · 5종",
-   "name": "새앙머리 두피케어 출시기념 세트 (1.1세트인정)",
+   "name": "새앙머리 두피케어 출시기념 세트 (돌발, 3세트인정)",
    "sub": "두피케어 풀세트 14점. 염색약 3개는 6색 중 원하는 색으로 고르세요.",
    "price": 365000,
    "orig": 370000,
@@ -650,9 +700,17 @@
     "d08.gif",
     "d09.jpg"
    ],
-   "count": 217,
+   "count": 218,
    "rating": "4.83",
    "reviews": [
+    {
+     "n": "우금*",
+     "dt": "2026-12-30",
+     "tx": "이렇게나 빨리 보습을 해주고 진정시켜주는 크림 짱입니다",
+     "photos": [
+      "261230-47a479f4b1bc.png"
+     ]
+    },
     {
      "n": "염민*",
      "dt": "2026-12-22",
@@ -728,14 +786,6 @@
      "photos": [
       "261017-12cd8e3a5a32.jpeg"
      ]
-    },
-    {
-     "n": "김미*",
-     "dt": "2026-10-17",
-     "tx": "얼굴에 잘 펴발라져요 담에또 쓸것 같습니당",
-     "photos": [
-      "261017-5045e6561523.png"
-     ]
     }
    ]
   },
@@ -757,9 +807,17 @@
     "d06.gif",
     "d07.png"
    ],
-   "count": 30,
+   "count": 31,
    "rating": "5.0",
    "reviews": [
+    {
+     "n": "윤방*",
+     "dt": "2026-12-30",
+     "tx": "콜라겐으로만든똑똑한미스트 미세먼지나의얼굴빛빛나보이구요 꼭물광메이크업한것같이 비싼피부과안가두됩니다요",
+     "photos": [
+      "261230-e3cd48c59fb5.jpg"
+     ]
+    },
     {
      "n": "서혜*",
      "dt": "2026-12-02",
@@ -834,14 +892,6 @@
       "261105-9e3eadfc4d5e.png",
       "261105-c942dbe3b0aa.gif"
      ]
-    },
-    {
-     "n": "박지*",
-     "dt": "2026-10-28",
-     "tx": "광나는거보이시나욥ㅎ전이제품7개월째쓰고있답니다",
-     "photos": [
-      "261028-cb719b97f2e0.png"
-     ]
     }
    ]
   },
@@ -867,9 +917,17 @@
     "d10.png",
     "d11.png"
    ],
-   "count": 23,
+   "count": 24,
    "rating": "5.0",
    "reviews": [
+    {
+     "n": "윤방*",
+     "dt": "2026-12-29",
+     "tx": "모공넓어서직접사용해보니 끈적임없구요 아침일어나보니촉촉모공줄어드네요",
+     "photos": [
+      "261229-f495530a7b1b.jpg"
+     ]
+    },
     {
      "n": "장서*",
      "dt": "2026-12-23",
@@ -947,14 +1005,6 @@
       "261028-d0b221c80845.jpeg",
       "261028-6b9ff260b0fb.jpeg",
       "261028-06de7b244cec.jpeg"
-     ]
-    },
-    {
-     "n": "윤민*",
-     "dt": "2026-10-27",
-     "tx": "모공이 넓은 편이고, 건조한 편이에요. 평소 니들샷을 자주 사용했는데 니들샷보다 덜 자극적이고 효과도 좋은 것 같아요 그리고 발라놓고 거품이 생성될 때 무언가 열일하는 하는 느낌이라 피가 좋아질 것 같은 기분에 만족도가 높네요.",
-     "photos": [
-      "261027-04a4d7dbcbac.jpg"
      ]
     }
    ]
@@ -1649,9 +1699,17 @@
     "d04.gif",
     "d05.png"
    ],
-   "count": 6,
+   "count": 7,
    "rating": "5.0",
    "reviews": [
+    {
+     "n": "윤방*",
+     "dt": "2026-12-29",
+     "tx": "얼굴전신팔다리도해도된다하니 ^^ 제품젤 너무부드럽고 고급필링젤입니다 한번쓰면 또쓰는화장필링젤 고급입니다 써본화장품중최고라니깐요 식구들과다함께씁니다친정엄마 고급룰루뷰팬이셔요",
+     "photos": [
+      "261229-feb04dc3d36f.jpg"
+     ]
+    },
     {
      "n": "김혜*",
      "dt": "2026-12-21",
@@ -1849,7 +1907,7 @@
    "sub": "두피 비듬·가려움을 잡아 주는 한방 샴푸",
    "price": 35000,
    "orig": 0,
-   "soldout": true,
+   "soldout": false,
    "thumb": "thumb.jpg",
    "detail": [
     "d01.jpg",
@@ -1881,7 +1939,7 @@
    "sub": "본품에 휴대용 60ml를 더한 세트",
    "price": 43000,
    "orig": 0,
-   "soldout": true,
+   "soldout": false,
    "thumb": "thumb.jpg",
    "detail": [
     "d01.jpg",
@@ -1913,7 +1971,7 @@
    "sub": "손상된 모발을 지켜 주는 한방 트리트먼트",
    "price": 27000,
    "orig": 0,
-   "soldout": true,
+   "soldout": false,
    "thumb": "thumb.jpg",
    "detail": [
     "d01.jpg",
@@ -1944,7 +2002,7 @@
    "sub": "부드럽고 촉촉한 머릿결로 지켜 주는 한방 에센스",
    "price": 18000,
    "orig": 0,
-   "soldout": true,
+   "soldout": false,
    "thumb": "thumb.jpg",
    "detail": [
     "d01.jpg",
@@ -1975,8 +2033,9 @@
    "sub": "두피 걱정 없는 저자극 새치 염색. 6가지 색상 중에서 고르세요.",
    "price": 12000,
    "orig": 0,
-   "soldout": true,
+   "soldout": false,
    "thumb": "thumb.jpg",
+   "dir": "saeang-dabit-3s",
    "detail": [
     "d01.jpg",
     "d02.jpg",
@@ -1995,8 +2054,55 @@
    ],
    "count": 0,
    "rating": "",
-   "reviews": [],
-   "dir": "saeang-dabit-3s"
+   "reviews": []
+  },
+  {
+   "slug": "sanidoc-cerafine-body-cream",
+   "line": "새니닥 · 150ml",
+   "name": "새니닥 세라파인 바쿠치올 바디크림 무향 150ml",
+   "sub": "바쿠치올 5,000ppm + 레티놀. 닭살·거친 피부결 집중 케어 바디크림.",
+   "price": 48000,
+   "orig": 58000,
+   "soldout": false,
+   "thumb": "thumb.jpg",
+   "detail": [
+    "d01.jpg",
+    "d02.jpg",
+    "d03.jpg",
+    "d04.jpg",
+    "d05.jpg",
+    "d06.jpg",
+    "d07.jpg",
+    "d08.jpg",
+    "d09.jpg",
+    "d10.jpg",
+    "d11.jpg",
+    "d12.jpg",
+    "d13.jpg",
+    "d14.jpg",
+    "d15.jpg",
+    "d16.jpg",
+    "d17.jpg"
+   ],
+   "count": 0,
+   "rating": "",
+   "reviews": []
+  },
+  {
+   "slug": "sanidoc-cerafine-body-wash",
+   "line": "새니닥 · 500ml",
+   "name": "새니닥 세라파인 포밍 바디워시 500ml",
+   "sub": "피부 장벽과 비슷한 약산성 포밍 바디워시. 3종 히알루론산 · 무향 · 저자극.",
+   "price": 38000,
+   "orig": 0,
+   "soldout": false,
+   "thumb": "thumb.jpg",
+   "detail": [
+    "d01.jpg"
+   ],
+   "count": 0,
+   "rating": "",
+   "reviews": []
   }
  ]
 }
